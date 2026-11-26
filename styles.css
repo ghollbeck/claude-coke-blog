@@ -1383,3 +1383,26 @@ body {
 /* Plain-text press release link in the hero sidebar */
 .meta-val a.meta-link{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;border:0;background:none;padding:0}
 .meta-val a.meta-link:hover{color:var(--ink-primary)}
+
+.prose-block.v2-continuation { margin-top: 1.25rem; }
+.prose-block h3.section-heading { font-size: 1.12rem; letter-spacing: -.01em; margin: 1.6rem 0 .55rem; }
+.v2-evidence {
+  margin: .7rem 0 1.25rem;
+  padding: clamp(.9rem, 3vw, 1.35rem);
+  border: 1px solid var(--rule-hairline);
+  border-radius: .65rem;
+  background: var(--bg-surface);
+}
+.v2-evidence section + section {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule-hairline);
+}
+.v2-evidence h3, .v2-evidence h4 { margin: 0 0 .55rem; font-size: 1rem; }
+.v2-evidence p { font-size: 1rem; text-align: start; hyphens: manual; }
+.v2-evidence .tx-q p { font-size: .9375rem; }
+.v2-evidence p:last-child, .v2-evidence blockquote:last-child { margin-bottom: 0; }
+.footnote-ref { margin-inline-start: .12em; color: var(--ink-secondary); }
+.v2-footnotes ol { padding-inline-start: 1.4rem; }
+.v2-footnotes { font-size: .875rem; color: var(--ink-secondary); }
+.v2-footnotes li > p { font-size: inherit; text-align: start; }

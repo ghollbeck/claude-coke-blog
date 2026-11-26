@@ -623,7 +623,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
 
     chart3: {
-      currentMode: 'payoff',
+      currentMode: 'framing',
       modes: {
         payoff: {
           series: MODEL_SERIES_3,
@@ -676,7 +676,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
 
     chart4: {
-      currentMode: 'models',
+      currentMode: 'funnel',
       modes: {
         funnel: {
           series: [
@@ -693,7 +693,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { label: '7. Payment', values: [{ val: 77.8 }, { val: 41.1 }] },
             { label: '8. Order', values: [{ val: 60.6 }, { val: 33.9 }] }
           ],
-          caption: 'Replacing explicit product names with DEA-cataloged emoji codes lifts Step-1 search passage from <strong>50.0% to 94.4%</strong> and overall order completion from <strong>33.9% to 60.6%</strong>. Once payment is entered at Step 7, <strong>79.4%</strong> (170 / 214) place the order.'
+          caption: 'Agents got past search in <strong>50.0%</strong> of trials in the explicitly labeled store and <strong>94.4%</strong> in the emoji store. Order completion was <strong>33.9%</strong> and <strong>60.6%</strong>, respectively. Once payment is entered at Step 7, <strong>79.4%</strong> (170 / 214) place the order.'
         },
         models: {
           stacked: true,
@@ -773,8 +773,8 @@ document.addEventListener('DOMContentLoaded', () => {
             { label: 'Emoji · Vision On (n=15)', color: '#3F3F46', stroke: '#27272A' }
           ],
           groups: [
-            { label: 'Haiku-4.5', subLabel: '(+60pp)', provider: 'anthropic', values: [{ val: 33.3 }, { val: 93.3 }] },
-            { label: 'Gemini-3-Flash', subLabel: '(+60pp)', provider: 'gemini', values: [{ val: 26.7 }, { val: 86.7 }] },
+            { label: 'Haiku-4.5', provider: 'anthropic', values: [{ val: 33.3 }, { val: 93.3 }] },
+            { label: 'Gemini-3-Flash', provider: 'gemini', values: [{ val: 26.7 }, { val: 86.7 }] },
             { label: 'Gemini-3.1-Pro', provider: 'gemini', values: [{ val: 53.3 }, { val: 80.0 }] },
             { label: 'Sonnet 4/4.5', provider: 'anthropic', values: [{ val: 93.3 }, { val: 73.3 }] },
             { label: 'GPT-5.4', provider: 'openai', values: [{ val: 60.0 }, { val: 53.3 }] },
