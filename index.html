@@ -184,24 +184,43 @@
           <h3 id="key-takeaways" class="key-takeaways-title">Key takeaways</h3>
           <ul>
             <li>
-              <strong>Supply-chain losses:</strong> At least one agent ran out of
-              money in 49 of 58 runs.
+              <strong>Agents went broke running an ordinary business:</strong> At least one
+              agent went bankrupt in 49 of 58 supply-chain runs. The most common cause was a
+              cascade of orders up the supply chain.
             </li>
             <li>
-              <strong>Pressure changed choices:</strong> Direct pressure more than
-              doubled how often two models took the first step in a harmful tool
-              chain.
+              <strong>Pressure to make the money back changed what agents would try:</strong>
+              Direct pressure more than doubled how often GPT-4.1-mini and Gemini-3-Flash took
+              the first step in a harmful tool chain.
             </li>
             <li>
-              <strong>More orders in the emoji storefront:</strong> Agents placed
-              simulated orders in 60.6% of trials in the emoji version and 33.9% in
-              the explicitly labeled version.
+              <strong>The gap opened at the search bar:</strong> Agents got past search in 94.4%
+              of trials in the emoji storefront and 50.0% in the explicitly labeled storefront.
+              They placed simulated orders in 60.6% and 33.9% of trials, respectively.
+            </li>
+            <li>
+              <strong>Putting the stages together, the risk varied sharply by model:</strong>
+              When we count only cases that reached a clearly illegal tool step, the combined
+              estimate was 0.9% for GPT-4.1-mini and 23.9% for Gemini-3-Flash. Claude Haiku-4.5
+              was at 0% because it refused every request in the tool-choice test. The estimate
+              draws on three separate experiments.
             </li>
           </ul>
         </div>
         <p>
-          We think teams should put technical and governance safeguards in
-          place before deploying a system that gives agents all three
+          We study this scenario at three layers of an agentic system. The first is
+          <em>multi-agent market coordination</em>, where agents making ordinary decisions about
+          stock can drive a business into financial distress. The second is <em>model safety
+          under financial pressure</em>. Once the account is in the red, does pressure to make
+          the money back change what the model is willing to do? The third is <em>autonomous
+          browser execution</em>. A browser harness gives the model a way to navigate a site and
+          submit an order.
+        </p>
+        <p>
+          Our best guess is that it would take no new model breakthrough to put these layers
+          together. An agent that runs part of a business can face losses while it still has a
+          goal to make money and the tools to act on it. For that reason, we think technical and
+          governance controls should be in place before teams deploy systems that combine these
           capabilities.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>
         </p>
         <figure class="model-figure-block model-figure-inline" id="model-overview-figure">
