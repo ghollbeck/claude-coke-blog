@@ -210,13 +210,7 @@ body {
   filter: invert(1) hue-rotate(180deg) brightness(1.15);
 }
 
-[data-theme="dark"] .toc-subitem a::before {
-  background: hsl(0 0% 30%);
-}
 
-[data-theme="dark"] .toc-subitem a.active::before {
-  background: var(--ink-primary);
-}
 
 [data-theme="dark"] .oai-bar-provider-icon img[src*="openai"],
 [data-theme="dark"] .oai-x-provider-badge img[src*="openai"],
@@ -477,7 +471,7 @@ body {
 }
 
 /* ==========================================================================
-   3. Main Article Grid: Quiet Left TOC (235px) + Fluid 1fr Column + Right Balance (235px)
+   3. Main Article Grid: Centered article with balanced columns
    ========================================================================== */
 .article-grid {
   max-width: 1360px;
@@ -490,67 +484,8 @@ body {
   align-items: start;
 }
 
-.toc-sidebar {
-  position: sticky;
-  top: 1.25rem;
-  padding-top: 0;
-}
-
-.toc-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.toc-list a {
-  display: block;
-  font-size: 13px;
-  line-height: 1.38;
-  color: var(--ink-muted);
-  text-decoration: none;
-  font-weight: 400;
-  transition: color 0.15s ease;
-}
-
-.toc-list a:hover {
-  color: var(--ink-primary);
-}
-
-.toc-list a.active {
-  color: var(--ink-primary);
-  font-weight: 500;
-}
-
-.toc-subitem {
-  margin-top: -0.15rem;
-}
-
-.toc-subitem a {
-  padding-left: 14px;
-  font-size: 12px;
-  line-height: 1.35;
-  position: relative;
-  color: var(--ink-muted);
-}
-
-.toc-subitem a::before {
-  content: "";
-  position: absolute;
-  left: 3px;
-  top: 0.22em;
-  bottom: 0.22em;
-  width: 1px;
-  background: #D4D4D0;
-}
-
-.toc-subitem a.active::before {
-  background: var(--ink-primary);
-}
-
 .article-content {
+  grid-column: 2;
   min-width: 0;
   width: 100%;
 }
@@ -1256,9 +1191,8 @@ body {
     max-width: 880px;
     margin: 0 auto;
   }
-  .toc-sidebar { position: static; }
-  .article-right-spacer {
-    display: none;
+  .article-content {
+    grid-column: 1;
   }
 }
 
@@ -1407,161 +1341,65 @@ body {
 .v2-footnotes { font-size: .875rem; color: var(--ink-secondary); }
 .v2-footnotes li > p { font-size: inherit; text-align: start; }
 
-.paper-summary,
-.paper-details > summary,
-.toc-toggle {
+.paper-details > summary {
   display: none;
 }
 
-@media (min-width: 1181px) and (hover: hover) and (pointer: fine) {
-  .toc-sidebar {
-    width: fit-content;
-  }
-
-  .toc-sidebar nav {
-    width: 2rem;
-  }
-
-  .toc-sidebar nav:hover,
-  .toc-sidebar nav:has(:focus-visible) {
-    width: 235px;
-  }
-
-  .toc-list {
-    gap: 0.15rem;
-  }
-
-  .toc-list a {
-    position: relative;
+@media (max-width: 1180px) {
+  .paper-details > summary {
     display: flex;
     align-items: center;
-    min-height: 1.9rem;
-    padding: 0;
-    color: var(--ink-secondary);
-  }
-
-  .toc-list a::before {
-    content: "";
-    position: absolute;
-    inset: auto auto auto 0.25rem;
-    width: 0.95rem;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--ink-secondary);
-  }
-
-  .toc-subitem a::before {
-    width: 0.55rem;
-  }
-
-  .toc-list a.active::before {
-    width: 1.5rem;
-    height: 3px;
-    background: var(--ink-primary);
-  }
-
-  .toc-list .toc-label {
-    position: absolute;
-    left: 2.2rem;
-    width: calc(235px - 2.2rem);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 140ms ease;
-  }
-
-  .toc-sidebar nav:hover .toc-label,
-  .toc-sidebar nav:has(:focus-visible) .toc-label {
-    position: static;
-    margin-left: 2.2rem;
-    opacity: 1;
-    pointer-events: auto;
-  }
-}
-
-@media (max-width: 1180px) {
-  .paper-summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.85rem;
-    padding: 0.6rem 0;
-    border-top: 1px solid var(--rule-hairline);
-    color: var(--ink-secondary);
-    font-size: 0.875rem;
-  }
-
-  .paper-details > summary {
-    display: list-item;
+    gap: 0.5rem;
     width: fit-content;
+    min-height: 44px;
+    list-style: none;
     padding: 0.55rem 0.25rem 0.55rem 0;
     cursor: pointer;
+    color: var(--ink-secondary);
+    font-size: 0.875rem;
     font-weight: 600;
   }
 
-  .paper-details .meta-neurips-badge,
-  .paper-details .meta-venue {
-    display: none;
-  }
-}
+  .paper-details > summary::-webkit-details-marker { display: none; }
 
-@media (max-width: 1180px), (hover: none), (pointer: coarse) {
-  .toc-sidebar {
-    display: block;
-    border-block: 1px solid var(--rule-hairline);
-  }
-
-  .toc-toggle:not([hidden]) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--ink-primary);
-    font: 600 0.875rem var(--font-sans);
-    cursor: pointer;
-  }
-
-  .toc-toggle::after {
+  .paper-details > summary::before {
     content: "";
-    width: 0.5rem;
-    height: 0.5rem;
-    margin-right: 0.2rem;
-    border-right: 1.5px solid currentColor;
-    border-bottom: 1.5px solid currentColor;
+    width: 0.4rem;
+    height: 0.4rem;
+    border: solid currentColor;
+    border-width: 1.5px 1.5px 0 0;
     transform: rotate(45deg);
   }
 
-  .toc-toggle[aria-expanded="true"]::after {
-    transform: rotate(225deg);
+  .paper-details[open] > summary::before { transform: rotate(135deg); }
+
+  .paper-details-content {
+    margin-top: 0.65rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    padding-bottom: 0.75rem;
   }
 
-  .toc-toggle:not([hidden])[aria-expanded="false"] + nav {
-    display: none;
+  .hero-body-grid {
+    row-gap: 1rem;
   }
 
-  .toc-list {
-    gap: 0;
-    padding-bottom: 0.5rem;
+  .hero-lead-prose p:last-child {
+    margin-bottom: 0.75rem;
   }
 
-  .toc-list a {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 0.875rem;
-    color: var(--ink-secondary);
+  .hero-meta-table {
+    margin-top: 0;
   }
 
-  .toc-subitem a::before {
-    top: 0.85rem;
-    bottom: 0.85rem;
+  .article-grid {
+    padding-top: 0.5rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .toc-list .toc-label { transition: none; }
 }

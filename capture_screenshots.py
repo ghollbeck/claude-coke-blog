@@ -37,7 +37,7 @@ def run():
 
         page.wait_for_timeout(1200)
 
-        # Check layout geometry: TOC vs prose vs breakout
+        # Check article and simulation geometry
         geom = page.evaluate("""() => {
             const rect = (sel) => {
                 const el = document.querySelector(sel);
@@ -46,8 +46,6 @@ def run():
                 return { left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), top: Math.round(r.top), bottom: Math.round(r.bottom) };
             };
             return {
-                toc: rect('.toc-sidebar'),
-                tocList: rect('.toc-list'),
                 prose: rect('.prose-block'),
                 chart1: rect('#chart-loop'),
                 p1Sim: rect('#phase1-sim-mount'),

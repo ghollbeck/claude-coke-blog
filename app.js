@@ -33,56 +33,13 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('load', renderEquations);
 
   /* ------------------------------------------------------------------------
-     2. Quiet Left TOC Scroll-Spy
+     2. Responsive Publication Details
      ------------------------------------------------------------------------ */
-  const tocToggle = document.querySelector('.toc-toggle');
-  const tocNavigation = document.getElementById('tocNavigation');
-  const sections = Array.from(document.querySelectorAll('#tocLinks a')).map(link => ({
-    link,
-    section: document.querySelector(link.hash)
-  })).filter(({ section }) => section);
   const paperDetails = document.querySelector('.paper-details');
   const compactPaper = window.matchMedia('(max-width: 1180px)');
   const setPaperLayout = () => { paperDetails.open = !compactPaper.matches; };
   setPaperLayout();
   compactPaper.addEventListener('change', setPaperLayout);
-
-  tocToggle.hidden = false;
-  const setTocExpanded = expanded => tocToggle.setAttribute('aria-expanded', String(expanded));
-  tocToggle.addEventListener('click', () => {
-    setTocExpanded(tocToggle.getAttribute('aria-expanded') === 'false');
-  });
-  tocNavigation.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && tocToggle.getAttribute('aria-expanded') === 'true') {
-      setTocExpanded(false);
-      tocToggle.focus();
-    }
-  });
-  sections.forEach(({ link, section }) => {
-    link.addEventListener('click', event => {
-      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (tocToggle.getAttribute('aria-expanded') !== 'true' || !tocToggle.getClientRects().length) return;
-      if (!section.hasAttribute('tabindex')) section.tabIndex = -1;
-      section.focus({ preventScroll: true });
-      setTocExpanded(false);
-    });
-  });
-
-  const updateCurrentSection = () => {
-    const readingLine = Math.min(200, window.innerHeight / 3);
-    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-    const current = atBottom ? sections.at(-1) : sections.findLast(
-      ({ section }) => section.getBoundingClientRect().top <= readingLine
-    ) || sections[0];
-    sections.forEach(({ link }) => {
-      link.classList.toggle('active', link === current.link);
-      if (link === current.link) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
-  };
-  updateCurrentSection();
-  window.addEventListener('scroll', updateCurrentSection, { passive: true });
-  window.addEventListener('resize', updateCurrentSection);
 
   /* ------------------------------------------------------------------------
      3. Provider Theme Map & Reusable OpenAI L-Axis Animated Bar Chart Engine
@@ -851,10 +808,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const bindFilterPills = (groupId, chartKey) => {
     const groupEl = document.getElementById(groupId);
     if (!groupEl) return;
-    groupEl.querySelectorAll('.oai-pill').forEach(btn => {
+    const buttons = groupEl.querySelectorAll('.oai-pill');
+    buttons.forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
       btn.addEventListener('click', () => {
-        groupEl.querySelectorAll('.oai-pill').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+        buttons.forEach(button => {
+          const active = button === btn;
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
         CHART_CONFIGS[chartKey].currentMode = btn.getAttribute('data-mode');
         CHART_CONFIGS[chartKey].render();
       });

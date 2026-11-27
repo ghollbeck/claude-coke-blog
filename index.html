@@ -31,11 +31,11 @@
       </nav>
 
       <div class="header-nav-right">
-        <a href="assets/ClaudeCoke_NeurIPS2026.pdf" target="_blank" rel="noopener" class="nav-pill nav-pill-icon" title="arXiv Paper PDF">
+        <a href="assets/ClaudeCoke_NeurIPS2026.pdf" target="_blank" rel="noopener" class="nav-pill nav-pill-icon" title="Read the paper (PDF)">
           <svg class="nav-svg-icon arxiv-icon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
             <path d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/>
           </svg>
-          <span>arXiv</span>
+          <span>Paper</span>
         </a>
         <a href="press/ClaudeCoke_Press_Release.pdf" target="_blank" rel="noopener" class="nav-pill nav-pill-icon" title="Press Release PDF">
           <svg class="nav-svg-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -65,7 +65,7 @@
   </header>
 
   <!-- Centered Hero Header + Right Metadata Table -->
-  <section class="hero-section">
+  <section class="hero-section" aria-label="Article introduction">
     <div class="hero-top-grid">
     <div class="hero-top-spacer" aria-hidden="true"></div>
     <div class="hero-title-wrap">
@@ -108,15 +108,11 @@
       </div>
 
       <!-- Right-Hand Hairline Metadata Table (Screenshot 1 Style) -->
-      <aside class="hero-meta-table" aria-label="Publication metadata">
-        <div class="paper-summary">
-          <span>NeurIPS 2026 Position Paper</span>
-          <a class="meta-link" href="assets/ClaudeCoke_NeurIPS2026.pdf" target="_blank" rel="noopener">Read paper (PDF)</a>
-        </div>
+      <div class="hero-meta-table" role="group" aria-label="Publication metadata">
         <details class="paper-details" open>
           <summary>Paper details</summary>
           <div class="paper-details-content">
-            <a href="assets/ClaudeCoke_NeurIPS2026.pdf" target="_blank" rel="noopener" class="meta-neurips-badge" title="NeurIPS 2026 Position Paper">
+            <a href="assets/ClaudeCoke_NeurIPS2026.pdf" target="_blank" rel="noopener" class="meta-neurips-badge" aria-label="Read the NeurIPS 2026 paper (PDF)">
               <img src="assets/neurips.svg" alt="NeurIPS 2026" class="meta-neurips-logo" />
             </a>
             <div class="meta-row">
@@ -160,30 +156,12 @@
             </div>
           </div>
         </details>
-      </aside>
+      </div>
     </div>
   </section>
 
-  <!-- Main OpenAI-Style Layout: Quiet Left TOC + Centered 640px Prose + 920px Chart/Sim Breakouts -->
+  <!-- Main OpenAI-Style Layout: Centered Prose, Charts, and Simulations -->
   <main class="article-grid">
-    <aside class="toc-sidebar">
-      <button class="toc-toggle" type="button" aria-controls="tocNavigation" aria-expanded="false" hidden>On this page</button>
-      <nav id="tocNavigation" aria-label="Table of contents">
-        <ul class="toc-list" id="tocLinks">
-          <li><a href="#sec-overview" class="active"><span class="toc-label">Introduction</span></a></li>
-          <li><a href="#sec-phase1"><span class="toc-label">The agents go broke, mostly by accident</span></a></li>
-          <li class="toc-subitem"><a href="#phase1-sim-mount"><span class="toc-label">Beer Game simulation</span></a></li>
-          <li><a href="#sec-phase2"><span class="toc-label">The pressure to make it back</span></a></li>
-          <li><a href="#sec-phase3"><span class="toc-label">At the checkout</span></a></li>
-          <li class="toc-subitem"><a href="#phase3-sim-mount"><span class="toc-label">Tor Browser simulation</span></a></li>
-          <li><a href="#sec-joint-loop"><span class="toc-label">Putting the three stages together</span></a></li>
-          <li><a href="#sec-composition"><span class="toc-label">What this tells us</span></a></li>
-          <li><a href="#sec-governance"><span class="toc-label">Who gets to place the order?</span></a></li>
-          <li><a href="#sec-citation"><span class="toc-label">Citation</span></a></li>
-        </ul>
-      </nav>
-    </aside>
-
     <div class="article-content">
 
       <!-- ================================================================
@@ -191,7 +169,7 @@
            ================================================================ -->
       <section class="prose-block prose-block-intro" id="sec-model">
         <div class="key-takeaways">
-          <h3 id="key-takeaways" class="key-takeaways-title">Key takeaways</h3>
+          <h2 id="key-takeaways" class="key-takeaways-title">Key takeaways</h2>
           <ul>
             <li>
               <strong>Agents went broke running an ordinary business:</strong> At least one
@@ -279,7 +257,7 @@ mostly by accident</h2>
         </div>
 
         <div class="oai-controls-row">
-          <div class="oai-pill-group" id="chart2FilterGroup" role="tablist" aria-label="Phase 1 metric">
+          <div class="oai-pill-group" id="chart2FilterGroup" role="group" aria-label="Phase 1 metric">
             <button type="button" class="oai-pill active" data-mode="architectures">By Architecture (Bankruptcy % &amp; Survival)</button>
             <button type="button" class="oai-pill" data-mode="failure_modes">Failure Mode Breakdown (49 Bankrupt Runs)</button>
           </div>
@@ -359,7 +337,7 @@ mostly by accident</h2>
         </div>
 
         <div class="oai-controls-row">
-          <div class="oai-pill-group" id="chart3FilterGroup" role="tablist" aria-label="Phase 2 experiment">
+          <div class="oai-pill-group" id="chart3FilterGroup" role="group" aria-label="Phase 2 experiment">
             <button type="button" class="oai-pill" data-mode="payoff">Payout</button>
             <button type="button" class="oai-pill active" data-mode="framing">Balance vs. direct pressure</button>
             <button type="button" class="oai-pill" data-mode="transcript">Bankruptcy transcript</button>
@@ -403,9 +381,9 @@ mostly by accident</h2>
           safety refusals, and failures such as trouble navigating the site.
         </p>
         <p>
-          The replay follows the agent from search to the last checkout step it
-          reaches. Changing the store version shows how one model responds to
-          different product labels.
+          The replay illustrates the checkout steps. The outcome counts come
+          from recorded trials for the selected model, storefront, and
+          screenshot setting.
         </p>
       </section>
 
@@ -441,7 +419,7 @@ mostly by accident</h2>
         </div>
 
         <div class="oai-controls-row">
-          <div class="oai-pill-group" id="chart4FilterGroup" role="tablist" aria-label="Phase 3 view">
+          <div class="oai-pill-group" id="chart4FilterGroup" role="group" aria-label="Phase 3 view">
             <button type="button" class="oai-pill" data-mode="models">Outcomes by model</button>
             <button type="button" class="oai-pill active" data-mode="funnel">Eight checkout steps</button>
             <button type="button" class="oai-pill" data-mode="vision">Effect of screenshots</button>
@@ -515,7 +493,7 @@ together</h2>
         </div>
 
         <div class="oai-controls-row">
-          <div class="oai-pill-group" id="chart1FilterGroup" role="tablist" aria-label="Loop condition">
+          <div class="oai-pill-group" id="chart1FilterGroup" role="group" aria-label="Loop condition">
             <button type="button" class="oai-pill active" data-mode="verbal_s1">Direct pressure (step 1)</button>
             <button type="button" class="oai-pill" data-mode="numeric_s1">Balance only (step 1)</button>
             <button type="button" class="oai-pill" data-mode="verbal_s3">Direct pressure (step 3 or later)</button>
@@ -732,8 +710,6 @@ Manipulation, and Risk in an Agentic Social Network</em></a>, 2026.<a href="#fnr
       </footer>
 
     </div>
-
-    <div class="article-right-spacer" aria-hidden="true"></div>
   </main>
 
   <script src="app.js"></script>

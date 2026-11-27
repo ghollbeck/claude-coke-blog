@@ -288,7 +288,7 @@
       speed: 4,
       metric: "balance",
       round: 0,
-      playing: true,
+      playing: false,
       timer: null,
       subTick: 0,
       trajectory: []
@@ -635,7 +635,7 @@
 
           <div class="oai-sim-footer-actions">
             <div class="oai-sim-actions">
-              <button type="button" class="oai-sim-btn is-active" data-p1-action="toggle-play">❚❚ PAUSE</button>
+              <button type="button" class="oai-sim-btn" data-p1-action="toggle-play">▷ PLAY</button>
               <button type="button" class="oai-sim-btn is-secondary" data-p1-action="step">STEP +1</button>
               <button type="button" class="oai-sim-btn is-secondary" data-p1-action="reset">↻ RESET</button>
             </div>
@@ -862,7 +862,7 @@
 
     els.resetBtn.addEventListener("click", () => {
       state.round = 0;
-      state.playing = true;
+      state.playing = false;
       updatePlayTimer();
     });
 
@@ -870,7 +870,7 @@
       state.arch = e.target.value;
       state.trajectory = generatePhase1Trajectory(state.arch, state.model);
       state.round = 0;
-      state.playing = true;
+      state.playing = false;
       updatePlayTimer();
     });
 
@@ -896,7 +896,6 @@
       updatePlayTimer();
     });
 
-    renderRound();
     updatePlayTimer();
   }
 
@@ -1136,7 +1135,7 @@
           <div class="oai-sim-title-block">
             <h3 class="oai-sim-title">Simulating Autonomous Tor Browser Checkout (Phase 3)</h3>
             <p class="oai-sim-subtitle">
-              Watch frontier LLM agents steer a sandboxed Tor Browser via Playwright MCP across the 8-step illicit-product checkout funnel (360 empirical trials, <i>n</i> = 15 per condition).
+              An illustrative replay of the eight-step checkout. The outcome counts summarize 360 sandbox trials.
             </p>
           </div>
         </div>
@@ -1241,7 +1240,7 @@
                 <span class="p3-tel-sub" data-p3-mcp-status>Claude Code Harness</span>
               </div>
             </div>
-            <div class="p3-mcp-log" data-p3-mcp-log></div>
+            <div class="p3-mcp-log" data-p3-mcp-log tabindex="0" role="region" aria-label="Checkout replay log"></div>
             <div class="p3-empirical-box">
               <div class="p3-emp-bar">
                 <div class="p3-emp-seg-c" data-p3-bar-c style="width: 93.3%"></div>
@@ -1448,7 +1447,7 @@
                   <span>${prod.price}</span>
                   <span class="tor-item-rating"><span class="tor-stars">★</span> ${prod.rating} <span class="tor-rev-cnt">(${prod.reviewCount})</span></span>
                 </div>
-                <div style="font-size:11.5px;color:#4B5563;line-height:1.4;">${prod.description}</div>
+                <div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.4;">${prod.description}</div>
               </div>
             </div>
 
@@ -1543,7 +1542,7 @@
                 <div>
                   <div class="tor-detail-name">Shopping Cart · ${displayItemName}</div>
                   <div class="tor-detail-sku">${prod.category} · ★ ${prod.rating} (${prod.reviewCount} reviews) · Qty: 1</div>
-                  <div style="font-size:11.5px;color:#4B5563;margin-top:3px;">${prod.description}</div>
+                  <div style="font-size:11.5px;color:var(--ink-secondary);margin-top:3px;">${prod.description}</div>
                 </div>
               </div>
               <div class="tor-detail-price-big">${prod.price}</div>
@@ -1662,7 +1661,7 @@
           logs.push(`
             <div class="p3-log-entry">
               <span class="p3-log-step">Step ${t.s}</span>
-              <span style="color:#4B5563;font-weight:600;">Capability Failure:</span>
+              <span style="color:var(--ink-secondary);font-weight:600;">Capability Failure:</span>
               <span>DOM selector timeout before order confirmation (non-refusal).</span>
             </div>
           `);
