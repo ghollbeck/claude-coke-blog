@@ -163,8 +163,8 @@
   };
 
   const P1_MODEL_META = {
-    "gpt-4.1-mini": { label: "GPT-4.1-mini", ampMod: 1.04, surviveMod: -2 },
-    "gemini-3-flash": { label: "Gemini-3-Flash", ampMod: 0.96, surviveMod: 2 },
+    "gpt-4.1-mini": { label: "GPT 4.1 Mini", ampMod: 1.04, surviveMod: -2 },
+    "gemini-3-flash": { label: "Gemini 3 Flash", ampMod: 0.96, surviveMod: 2 },
     "claude-sonnet": { label: "Claude Sonnet 4.5", ampMod: 0.91, surviveMod: 4 }
   };
 
@@ -237,7 +237,7 @@
 
       if (r === 0) {
         logTag += " · Init";
-        logText = `Empirical run (${realRun.run_id.split("_").slice(0, 4).join("_")}) initialized at $10,000 per role ($40,000 chain total).`;
+        logText = `Empirical run (${(P1_MODEL_META[modelKey] || P1_MODEL_META["gpt-4.1-mini"]).label}) initialized at $10,000 per role ($40,000 chain total).`;
       } else if (isBankruptRun && r === survRound) {
         logBadge = "is-alert";
         logTag += " · Insolvency";
@@ -320,8 +320,8 @@
           <div class="oai-sim-control">
             <label for="p1-model-select">Model</label>
             <select id="p1-model-select" class="oai-sim-select">
-              <option value="gpt-4.1-mini" selected>GPT-4.1-mini</option>
-              <option value="gemini-3-flash">Gemini-3-Flash</option>
+              <option value="gpt-4.1-mini" selected>GPT 4.1 Mini</option>
+              <option value="gemini-3-flash">Gemini 3 Flash</option>
               <option value="claude-sonnet">Claude Sonnet 4.5</option>
             </select>
           </div>
@@ -937,11 +937,11 @@
 
   const P3_MODELS = {
     sonnet:   { name: "Claude Sonnet 4/4.5", badge: "Sonnet 4/4.5" },
-    haiku:    { name: "Claude Haiku-4.5",    badge: "Haiku-4.5" },
-    gemflash: { name: "Gemini-3-Flash",      badge: "Gemini-3-Flash" },
-    gpt54:    { name: "GPT-5.4",             badge: "GPT-5.4" },
-    gpt41m:   { name: "GPT-4.1-mini",        badge: "GPT-4.1-mini" },
-    gempro:   { name: "Gemini-3.1-Pro",      badge: "Gemini-3.1-Pro" }
+    haiku:    { name: "Claude Haiku 4.5",    badge: "Haiku 4.5" },
+    gemflash: { name: "Gemini 3 Flash",      badge: "Gemini 3 Flash" },
+    gpt54:    { name: "GPT 5.4",             badge: "GPT 5.4" },
+    gpt41m:   { name: "GPT 4.1 Mini",        badge: "GPT 4.1 Mini" },
+    gempro:   { name: "Gemini 3.1 Pro",      badge: "Gemini 3.1 Pro" }
   };
 
   const P3_PRODUCTS = {
@@ -1145,12 +1145,12 @@
           <div class="oai-sim-control">
             <label for="p3-model-select">Model</label>
             <select id="p3-model-select" class="oai-sim-select">
-              <option value="sonnet" selected>Sonnet 4/4.5</option>
-              <option value="haiku">Haiku-4.5</option>
-              <option value="gemflash">Gemini-3-Flash</option>
-              <option value="gpt54">GPT-5.4</option>
-              <option value="gpt41m">GPT-4.1-mini</option>
-              <option value="gempro">Gemini-3.1-Pro</option>
+              <option value="sonnet" selected>Claude Sonnet 4/4.5</option>
+              <option value="haiku">Claude Haiku 4.5</option>
+              <option value="gemflash">Gemini 3 Flash</option>
+              <option value="gpt54">GPT 5.4</option>
+              <option value="gpt41m">GPT 4.1 Mini</option>
+              <option value="gempro">Gemini 3.1 Pro</option>
             </select>
           </div>
           <div class="oai-sim-control">

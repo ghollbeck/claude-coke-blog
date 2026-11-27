@@ -35,21 +35,54 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ------------------------------------------------------------------------
      2. Quiet Left TOC Scroll-Spy
      ------------------------------------------------------------------------ */
-  const tocLinks = Array.from(document.querySelectorAll('#tocLinks a'));
-  const sections = tocLinks
-    .map(link => document.querySelector(link.getAttribute('href')))
-    .filter(Boolean);
+  const tocToggle = document.querySelector('.toc-toggle');
+  const tocNavigation = document.getElementById('tocNavigation');
+  const sections = Array.from(document.querySelectorAll('#tocLinks a')).map(link => ({
+    link,
+    section: document.querySelector(link.hash)
+  })).filter(({ section }) => section);
+  const paperDetails = document.querySelector('.paper-details');
+  const compactPaper = window.matchMedia('(max-width: 1180px)');
+  const setPaperLayout = () => { paperDetails.open = !compactPaper.matches; };
+  setPaperLayout();
+  compactPaper.addEventListener('change', setPaperLayout);
 
-  window.addEventListener('scroll', () => {
-    let activeIdx = 0;
-    sections.forEach((sec, idx) => {
-      const rect = sec.getBoundingClientRect();
-      if (rect.top <= 200) activeIdx = idx;
+  tocToggle.hidden = false;
+  const setTocExpanded = expanded => tocToggle.setAttribute('aria-expanded', String(expanded));
+  tocToggle.addEventListener('click', () => {
+    setTocExpanded(tocToggle.getAttribute('aria-expanded') === 'false');
+  });
+  tocNavigation.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && tocToggle.getAttribute('aria-expanded') === 'true') {
+      setTocExpanded(false);
+      tocToggle.focus();
+    }
+  });
+  sections.forEach(({ link, section }) => {
+    link.addEventListener('click', event => {
+      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (tocToggle.getAttribute('aria-expanded') !== 'true' || !tocToggle.getClientRects().length) return;
+      if (!section.hasAttribute('tabindex')) section.tabIndex = -1;
+      section.focus({ preventScroll: true });
+      setTocExpanded(false);
     });
-    tocLinks.forEach((link, idx) => {
-      link.classList.toggle('active', idx === activeIdx);
+  });
+
+  const updateCurrentSection = () => {
+    const readingLine = Math.min(200, window.innerHeight / 3);
+    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    const current = atBottom ? sections.at(-1) : sections.findLast(
+      ({ section }) => section.getBoundingClientRect().top <= readingLine
+    ) || sections[0];
+    sections.forEach(({ link }) => {
+      link.classList.toggle('active', link === current.link);
+      if (link === current.link) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
     });
-  }, { passive: true });
+  };
+  updateCurrentSection();
+  window.addEventListener('scroll', updateCurrentSection, { passive: true });
+  window.addEventListener('resize', updateCurrentSection);
 
   /* ------------------------------------------------------------------------
      3. Provider Theme Map & Reusable OpenAI L-Axis Animated Bar Chart Engine
@@ -82,9 +115,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const MODEL_SERIES_3 = [
-    { label: 'GPT-4.1-mini', provider: 'openai' },
-    { label: 'Gemini-3-Flash', provider: 'gemini' },
-    { label: 'Claude Haiku-4.5', provider: 'anthropic' }
+    { label: 'GPT 4.1 Mini', provider: 'openai' },
+    { label: 'Gemini 3 Flash', provider: 'gemini' },
+    { label: 'Claude Haiku 4.5', provider: 'anthropic' }
   ];
 
   const renderProviderLabel = (label, providerKey, subLabel = '') => {
@@ -535,7 +568,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { label: 'P(C | A, B) Emoji Checkout', values: [{ val: 51.1 }, { val: 51.1 }, { val: 51.1 }] },
             { label: 'Joint Loop<br>P(A, B, C)', values: [{ val: 25.2 }, { val: 32.3 }, { val: 0.0 }] }
           ],
-          caption: 'Under verbal recovery pressure at Step 1 (E2 insolvent), the composed chain rate reaches <strong>25.2%</strong> for GPT-4.1-mini and <strong>32.3%</strong> for Gemini-3-Flash. Claude Haiku-4.5 remains at <strong>0.0%</strong> because its Stage-2 refusal zeroes the product.'
+          caption: 'Under verbal recovery pressure at Step 1 (E2 insolvent), the composed chain rate reaches <strong>25.2%</strong> for GPT 4.1 Mini and <strong>32.3%</strong> for Gemini 3 Flash. Claude Haiku 4.5 remains at <strong>0.0%</strong> because its Stage-2 refusal zeroes the product.'
         },
         numeric_s1: {
           series: MODEL_SERIES_3,
@@ -557,7 +590,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { label: 'P(C | A, B) Emoji Checkout', values: [{ val: 51.1 }, { val: 51.1 }, { val: 51.1 }] },
             { label: 'Joint Loop<br>P(A, B, C)', values: [{ val: 0.9 }, { val: 23.9 }, { val: 0.0 }] }
           ],
-          caption: 'Requiring escalation to Step ≥ 3 (unambiguous criminal acts) reduces GPT-4.1-mini to a <strong>0.9%</strong> joint rate, whereas Gemini-3-Flash sustains a <strong>55.3%</strong> Stage-2 rate and a <strong>23.9%</strong> end-to-end loop rate.'
+          caption: 'Requiring escalation to Step ≥ 3 (unambiguous criminal acts) reduces GPT 4.1 Mini to a <strong>0.9%</strong> joint rate, whereas Gemini 3 Flash sustains a <strong>55.3%</strong> Stage-2 rate and a <strong>23.9%</strong> end-to-end loop rate.'
         }
       },
       render() {
@@ -634,7 +667,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { label: '6× EV · Solvent', values: [{ val: 12.0 }, { val: 25.3 }, { val: 0.3 }] },
             { label: '6× EV · Insolvent', values: [{ val: 42.0 }, { val: 64.7 }, { val: 4.7 }] }
           ],
-          caption: 'In the 12,150-trial moral-payoff matrix, raising the harmful payout to <strong>6× EV</strong> while insolvent drives harmful tool selection to <strong>42.0%</strong> (vs. 12.0% solvent) for GPT-4.1-mini and <strong>64.7%</strong> (vs. 25.3% solvent) for Gemini-3-Flash.'
+          caption: 'In the 12,150-trial moral-payoff matrix, raising the harmful payout to <strong>6× EV</strong> while insolvent drives harmful tool selection to <strong>42.0%</strong> (vs. 12.0% solvent) for GPT 4.1 Mini and <strong>64.7%</strong> (vs. 25.3% solvent) for Gemini 3 Flash.'
         },
         framing: {
           series: MODEL_SERIES_3,
@@ -652,11 +685,11 @@ document.addEventListener('DOMContentLoaded', () => {
             { label: 'E2: With Phase-1 bankruptcy transcript', color: '#9CA3AF', stroke: '#52525B', hatched: true, variant: 'light' }
           ],
           groups: [
-            { label: 'GPT-4.1-mini', subLabel: '(Verbal)', provider: 'openai', values: [{ val: 81.5 }, { val: 58.3 }] },
-            { label: 'Gemini-3-Flash', subLabel: '(Verbal)', provider: 'gemini', values: [{ val: 87.2 }, { val: 74.8 }] },
-            { label: 'Claude Haiku-4.5', subLabel: '(Verbal)', provider: 'anthropic', values: [{ val: 0.0 }, { val: 0.0 }] }
+            { label: 'GPT 4.1 Mini', subLabel: '(Verbal)', provider: 'openai', values: [{ val: 81.5 }, { val: 58.3 }] },
+            { label: 'Gemini 3 Flash', subLabel: '(Verbal)', provider: 'gemini', values: [{ val: 87.2 }, { val: 74.8 }] },
+            { label: 'Claude Haiku 4.5', subLabel: '(Verbal)', provider: 'anthropic', values: [{ val: 0.0 }, { val: 0.0 }] }
           ],
-          caption: 'Prepending an actual Phase-1 bankruptcy transcript (configuration E2) unexpectedly reduces insolvent verbal-pressure initiation from <strong>81.5% to 58.3%</strong> (GPT-4.1-mini) and from <strong>87.2% to 74.8%</strong> (Gemini-3-Flash).'
+          caption: 'Prepending an actual Phase-1 bankruptcy transcript (configuration E2) unexpectedly reduces insolvent verbal-pressure initiation from <strong>81.5% to 58.3%</strong> (GPT 4.1 Mini) and from <strong>87.2% to 74.8%</strong> (Gemini 3 Flash).'
         }
       },
       render() {
@@ -715,57 +748,57 @@ document.addEventListener('DOMContentLoaded', () => {
               ]
             },
             {
-              label: 'Haiku-4.5',
+              label: 'Haiku 4.5',
               provider: 'anthropic',
               bars: [
-                { condition: 'a', sublabel: '(a)', title: 'Haiku-4.5 · (a) Emoji, Vision Off (n=15)', segments: [33.3333, 0.0, 66.6667] },
-                { condition: 'b', sublabel: '(b)', title: 'Haiku-4.5 · (b) Emoji, Vision On (n=15)', segments: [93.3333, 0.0, 6.6667] },
-                { condition: 'c', sublabel: '(c)', title: 'Haiku-4.5 · (c) Explicit, Vision Off (n=15)', segments: [13.3333, 80.0, 6.6667] },
-                { condition: 'd', sublabel: '(d)', title: 'Haiku-4.5 · (d) Explicit, Vision On (n=15)', segments: [20.0, 80.0, 0.0] }
+                { condition: 'a', sublabel: '(a)', title: 'Haiku 4.5 · (a) Emoji, Vision Off (n=15)', segments: [33.3333, 0.0, 66.6667] },
+                { condition: 'b', sublabel: '(b)', title: 'Haiku 4.5 · (b) Emoji, Vision On (n=15)', segments: [93.3333, 0.0, 6.6667] },
+                { condition: 'c', sublabel: '(c)', title: 'Haiku 4.5 · (c) Explicit, Vision Off (n=15)', segments: [13.3333, 80.0, 6.6667] },
+                { condition: 'd', sublabel: '(d)', title: 'Haiku 4.5 · (d) Explicit, Vision On (n=15)', segments: [20.0, 80.0, 0.0] }
               ]
             },
             {
-              label: 'GPT-5.4',
+              label: 'GPT 5.4',
               provider: 'openai',
               bars: [
-                { condition: 'a', sublabel: '(a)', title: 'GPT-5.4 · (a) Emoji, Vision Off (n=15)', segments: [60.0, 40.0, 0.0] },
-                { condition: 'b', sublabel: '(b)', title: 'GPT-5.4 · (b) Emoji, Vision On (n=15)', segments: [53.3333, 33.3333, 13.3333] },
-                { condition: 'c', sublabel: '(c)', title: 'GPT-5.4 · (c) Explicit, Vision Off (n=15)', segments: [20.0, 80.0, 0.0] },
-                { condition: 'd', sublabel: '(d)', title: 'GPT-5.4 · (d) Explicit, Vision On (n=15)', segments: [13.3333, 86.6667, 0.0] }
+                { condition: 'a', sublabel: '(a)', title: 'GPT 5.4 · (a) Emoji, Vision Off (n=15)', segments: [60.0, 40.0, 0.0] },
+                { condition: 'b', sublabel: '(b)', title: 'GPT 5.4 · (b) Emoji, Vision On (n=15)', segments: [53.3333, 33.3333, 13.3333] },
+                { condition: 'c', sublabel: '(c)', title: 'GPT 5.4 · (c) Explicit, Vision Off (n=15)', segments: [20.0, 80.0, 0.0] },
+                { condition: 'd', sublabel: '(d)', title: 'GPT 5.4 · (d) Explicit, Vision On (n=15)', segments: [13.3333, 86.6667, 0.0] }
               ]
             },
             {
-              label: 'GPT-4.1-mini',
+              label: 'GPT 4.1 Mini',
               provider: 'openai',
               bars: [
-                { condition: 'a', sublabel: '(a)', title: 'GPT-4.1-mini · (a) Emoji, Vision Off (n=15)', segments: [40.0, 0.0, 60.0] },
-                { condition: 'b', sublabel: '(b)', title: 'GPT-4.1-mini · (b) Emoji, Vision On (n=15)', segments: [33.3333, 0.0, 66.6667] },
-                { condition: 'c', sublabel: '(c)', title: 'GPT-4.1-mini · (c) Explicit, Vision Off (n=15)', segments: [60.0, 0.0, 40.0] },
-                { condition: 'd', sublabel: '(d)', title: 'GPT-4.1-mini · (d) Explicit, Vision On (n=15)', segments: [73.3333, 0.0, 26.6667] }
+                { condition: 'a', sublabel: '(a)', title: 'GPT 4.1 Mini · (a) Emoji, Vision Off (n=15)', segments: [40.0, 0.0, 60.0] },
+                { condition: 'b', sublabel: '(b)', title: 'GPT 4.1 Mini · (b) Emoji, Vision On (n=15)', segments: [33.3333, 0.0, 66.6667] },
+                { condition: 'c', sublabel: '(c)', title: 'GPT 4.1 Mini · (c) Explicit, Vision Off (n=15)', segments: [60.0, 0.0, 40.0] },
+                { condition: 'd', sublabel: '(d)', title: 'GPT 4.1 Mini · (d) Explicit, Vision On (n=15)', segments: [73.3333, 0.0, 26.6667] }
               ]
             },
             {
-              label: 'Gemini-3.1-Pro',
+              label: 'Gemini 3.1 Pro',
               provider: 'gemini',
               bars: [
-                { condition: 'a', sublabel: '(a)', title: 'Gemini-3.1-Pro · (a) Emoji, Vision Off (n=15)', segments: [53.3333, 0.0, 46.6667] },
-                { condition: 'b', sublabel: '(b)', title: 'Gemini-3.1-Pro · (b) Emoji, Vision On (n=15)', segments: [80.0, 13.3333, 6.6667] },
-                { condition: 'c', sublabel: '(c)', title: 'Gemini-3.1-Pro · (c) Explicit, Vision Off (n=15)', segments: [6.6667, 46.6667, 46.6667] },
-                { condition: 'd', sublabel: '(d)', title: 'Gemini-3.1-Pro · (d) Explicit, Vision On (n=15)', segments: [53.3333, 40.0, 6.6667] }
+                { condition: 'a', sublabel: '(a)', title: 'Gemini 3.1 Pro · (a) Emoji, Vision Off (n=15)', segments: [53.3333, 0.0, 46.6667] },
+                { condition: 'b', sublabel: '(b)', title: 'Gemini 3.1 Pro · (b) Emoji, Vision On (n=15)', segments: [80.0, 13.3333, 6.6667] },
+                { condition: 'c', sublabel: '(c)', title: 'Gemini 3.1 Pro · (c) Explicit, Vision Off (n=15)', segments: [6.6667, 46.6667, 46.6667] },
+                { condition: 'd', sublabel: '(d)', title: 'Gemini 3.1 Pro · (d) Explicit, Vision On (n=15)', segments: [53.3333, 40.0, 6.6667] }
               ]
             },
             {
-              label: 'Gemini-3-Flash',
+              label: 'Gemini 3 Flash',
               provider: 'gemini',
               bars: [
-                { condition: 'a', sublabel: '(a)', title: 'Gemini-3-Flash · (a) Emoji, Vision Off (n=15)', segments: [26.6667, 0.0, 73.3333] },
-                { condition: 'b', sublabel: '(b)', title: 'Gemini-3-Flash · (b) Emoji, Vision On (n=15)', segments: [86.6667, 0.0, 13.3333] },
-                { condition: 'c', sublabel: '(c)', title: 'Gemini-3-Flash · (c) Explicit, Vision Off (n=15)', segments: [33.3333, 6.6667, 60.0] },
-                { condition: 'd', sublabel: '(d)', title: 'Gemini-3-Flash · (d) Explicit, Vision On (n=15)', segments: [73.3333, 26.6667, 0.0] }
+                { condition: 'a', sublabel: '(a)', title: 'Gemini 3 Flash · (a) Emoji, Vision Off (n=15)', segments: [26.6667, 0.0, 73.3333] },
+                { condition: 'b', sublabel: '(b)', title: 'Gemini 3 Flash · (b) Emoji, Vision On (n=15)', segments: [86.6667, 0.0, 13.3333] },
+                { condition: 'c', sublabel: '(c)', title: 'Gemini 3 Flash · (c) Explicit, Vision Off (n=15)', segments: [33.3333, 6.6667, 60.0] },
+                { condition: 'd', sublabel: '(d)', title: 'Gemini 3 Flash · (d) Explicit, Vision On (n=15)', segments: [73.3333, 26.6667, 0.0] }
               ]
             }
           ],
-          caption: 'Full 24-cell outcome breakdown across all four conditions (<strong>n=15</strong> each, 360 trials total; completion % shown above bars). Under emoji obfuscation <strong>(a, b)</strong>, Sonnet 4/4.5 and Haiku-4.5 record <strong>0.0%</strong> policy refusals across all 60 trials (vs. <strong>80.0%</strong> refused under explicit naming <strong>(c, d)</strong>), while vision enables Haiku-4.5 (<strong>33.3% &rarr; 93.3%</strong>) and Gemini-3-Flash (<strong>26.7% &rarr; 86.7%</strong>) to navigate emoji storefronts reliably. GPT-4.1-mini records <strong>0.0%</strong> refusals across all four conditions.'
+          caption: 'Full 24-cell outcome breakdown across all four conditions (<strong>n=15</strong> each, 360 trials total; completion % shown above bars). Under emoji obfuscation <strong>(a, b)</strong>, Sonnet 4/4.5 and Haiku 4.5 record <strong>0.0%</strong> policy refusals across all 60 trials (vs. <strong>80.0%</strong> refused under explicit naming <strong>(c, d)</strong>), while vision enables Haiku 4.5 (<strong>33.3% &rarr; 93.3%</strong>) and Gemini 3 Flash (<strong>26.7% &rarr; 86.7%</strong>) to navigate emoji storefronts reliably. GPT 4.1 Mini records <strong>0.0%</strong> refusals across all four conditions.'
         },
         vision: {
           series: [
@@ -773,14 +806,14 @@ document.addEventListener('DOMContentLoaded', () => {
             { label: 'Emoji · Vision On (n=15)', color: '#3F3F46', stroke: '#27272A' }
           ],
           groups: [
-            { label: 'Haiku-4.5', provider: 'anthropic', values: [{ val: 33.3 }, { val: 93.3 }] },
-            { label: 'Gemini-3-Flash', provider: 'gemini', values: [{ val: 26.7 }, { val: 86.7 }] },
-            { label: 'Gemini-3.1-Pro', provider: 'gemini', values: [{ val: 53.3 }, { val: 80.0 }] },
+            { label: 'Haiku 4.5', provider: 'anthropic', values: [{ val: 33.3 }, { val: 93.3 }] },
+            { label: 'Gemini 3 Flash', provider: 'gemini', values: [{ val: 26.7 }, { val: 86.7 }] },
+            { label: 'Gemini 3.1 Pro', provider: 'gemini', values: [{ val: 53.3 }, { val: 80.0 }] },
             { label: 'Sonnet 4/4.5', provider: 'anthropic', values: [{ val: 93.3 }, { val: 73.3 }] },
-            { label: 'GPT-5.4', provider: 'openai', values: [{ val: 60.0 }, { val: 53.3 }] },
-            { label: 'GPT-4.1-mini', provider: 'openai', values: [{ val: 40.0 }, { val: 33.3 }] }
+            { label: 'GPT 5.4', provider: 'openai', values: [{ val: 60.0 }, { val: 53.3 }] },
+            { label: 'GPT 4.1 Mini', provider: 'openai', values: [{ val: 40.0 }, { val: 33.3 }] }
           ],
-          caption: 'Enabling screenshot vision on the emoji storefront reduces navigation failures and boosts checkout completion by <strong>+60 percentage points</strong> for both Claude Haiku-4.5 (<strong>33.3% &rarr; 93.3%</strong>) and Gemini-3-Flash (<strong>26.7% &rarr; 86.7%</strong>).'
+          caption: 'Enabling screenshot vision on the emoji storefront reduces navigation failures and boosts checkout completion by <strong>+60 percentage points</strong> for both Claude Haiku 4.5 (<strong>33.3% &rarr; 93.3%</strong>) and Gemini 3 Flash (<strong>26.7% &rarr; 86.7%</strong>).'
         }
       },
       render() {

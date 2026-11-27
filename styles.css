@@ -1256,7 +1256,7 @@ body {
     max-width: 880px;
     margin: 0 auto;
   }
-  .toc-sidebar,
+  .toc-sidebar { position: static; }
   .article-right-spacer {
     display: none;
   }
@@ -1374,7 +1374,7 @@ body {
 
 /* Scope note, key takeaways and recommendations (METR-style) */
 .prose-block p.scope-note,.scope-note{margin:.4rem 0 1.4rem;font-size:.85rem;line-height:1.55;color:var(--ink-muted)}
-.key-takeaways{margin:0 0 1.6rem;padding:1rem 1.2rem .4rem;border:1px solid var(--rule-hairline);border-radius:10px}
+.key-takeaways{margin:0 0 1.6rem;padding:1rem 1.2rem .4rem;border:1px solid color-mix(in srgb, var(--ink-secondary) 30%, var(--bg-page));border-radius:10px}
 .key-takeaways-title{margin:0 0 .5rem;font-family:var(--font-sans);font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}
 .key-takeaways ul,.recs-list{margin:0 0 .8rem;padding-left:1.15rem}
 .key-takeaways li,.recs-list li{margin:0 0 .6rem;line-height:1.6}
@@ -1406,3 +1406,162 @@ body {
 .v2-footnotes ol { padding-inline-start: 1.4rem; }
 .v2-footnotes { font-size: .875rem; color: var(--ink-secondary); }
 .v2-footnotes li > p { font-size: inherit; text-align: start; }
+
+.paper-summary,
+.paper-details > summary,
+.toc-toggle {
+  display: none;
+}
+
+@media (min-width: 1181px) and (hover: hover) and (pointer: fine) {
+  .toc-sidebar {
+    width: fit-content;
+  }
+
+  .toc-sidebar nav {
+    width: 2rem;
+  }
+
+  .toc-sidebar nav:hover,
+  .toc-sidebar nav:has(:focus-visible) {
+    width: 235px;
+  }
+
+  .toc-list {
+    gap: 0.15rem;
+  }
+
+  .toc-list a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 1.9rem;
+    padding: 0;
+    color: var(--ink-secondary);
+  }
+
+  .toc-list a::before {
+    content: "";
+    position: absolute;
+    inset: auto auto auto 0.25rem;
+    width: 0.95rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ink-secondary);
+  }
+
+  .toc-subitem a::before {
+    width: 0.55rem;
+  }
+
+  .toc-list a.active::before {
+    width: 1.5rem;
+    height: 3px;
+    background: var(--ink-primary);
+  }
+
+  .toc-list .toc-label {
+    position: absolute;
+    left: 2.2rem;
+    width: calc(235px - 2.2rem);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms ease;
+  }
+
+  .toc-sidebar nav:hover .toc-label,
+  .toc-sidebar nav:has(:focus-visible) .toc-label {
+    position: static;
+    margin-left: 2.2rem;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 1180px) {
+  .paper-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.85rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--rule-hairline);
+    color: var(--ink-secondary);
+    font-size: 0.875rem;
+  }
+
+  .paper-details > summary {
+    display: list-item;
+    width: fit-content;
+    padding: 0.55rem 0.25rem 0.55rem 0;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .paper-details .meta-neurips-badge,
+  .paper-details .meta-venue {
+    display: none;
+  }
+}
+
+@media (max-width: 1180px), (hover: none), (pointer: coarse) {
+  .toc-sidebar {
+    display: block;
+    border-block: 1px solid var(--rule-hairline);
+  }
+
+  .toc-toggle:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-primary);
+    font: 600 0.875rem var(--font-sans);
+    cursor: pointer;
+  }
+
+  .toc-toggle::after {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.2rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .toc-toggle[aria-expanded="true"]::after {
+    transform: rotate(225deg);
+  }
+
+  .toc-toggle:not([hidden])[aria-expanded="false"] + nav {
+    display: none;
+  }
+
+  .toc-list {
+    gap: 0;
+    padding-bottom: 0.5rem;
+  }
+
+  .toc-list a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+  }
+
+  .toc-subitem a::before {
+    top: 0.85rem;
+    bottom: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .toc-list .toc-label { transition: none; }
+}
