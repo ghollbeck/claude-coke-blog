@@ -1,20 +1,26 @@
-import os
-import time
+import argparse
+from pathlib import Path
+
 from playwright.sync_api import sync_playwright
 
-BLOG_DIR = "/Users/gaborhollbeck/Desktop/GitHub/118_NeurIPS2026/2_EconPressureAgents/claude-coke-blog"
-HTML_URL = f"file://{BLOG_DIR}/index.html"
-OUT_DIR = f"{BLOG_DIR}/screenshots"
-
-os.makedirs(OUT_DIR, exist_ok=True)
+BLOG_DIR = Path(__file__).resolve().parent
+HTML_URL = (BLOG_DIR / "index.html").as_uri()
+OUT_DIR = BLOG_DIR / "screenshots"
 
 
-def run():
+def choose(page, select_id, value):
+    trigger = page.locator(f'[data-select-id="{select_id}"]')
+    if trigger.is_visible():
+        trigger.click()
+        page.locator(f'#{select_id}-options [data-value="{value}"]').click()
+    else:
+        page.select_option(f"#{select_id}", value)
+
+
+def run(output_dir=OUT_DIR):
+    output_dir.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
-        browser = p.chromium.launch(
-            headless=True,
-            executable_path="/Users/gaborhollbeck/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell"
-        )
+        browser = p.chromium.launch(headless=True)
         context = browser.new_context(
             viewport={"width": 1440, "height": 900},
             device_scale_factor=2,
@@ -61,7 +67,7 @@ def run():
         page.wait_for_timeout(300)
         m_bot = page.evaluate("Math.round(document.querySelector('#sec-model').getBoundingClientRect().bottom + window.scrollY + 32)")
         page.screenshot(
-            path=f"{OUT_DIR}/00_embedded_model.png",
+            path=output_dir / "00_embedded_model.png",
             clip={"x": 0, "y": 0, "width": 1440, "height": m_bot},
             full_page=True,
         )
@@ -74,7 +80,7 @@ def run():
         page.wait_for_timeout(1200)
         c1_bot = page.evaluate("Math.round(document.querySelector('#chart-loop').getBoundingClientRect().bottom + window.scrollY + 32)")
         page.screenshot(
-            path=f"{OUT_DIR}/01_hero_and_overview.png",
+            path=output_dir / "01_hero_and_overview.png",
             clip={"x": 0, "y": 0, "width": 1440, "height": c1_bot},
             full_page=True,
         )
@@ -82,17 +88,17 @@ def run():
         # 2. 02_phase1_sim_orchestrator.png (Phase 1 sim with Orchestrator selected at Round 54)
         page.locator("#phase1-sim-mount").scroll_into_view_if_needed()
         page.wait_for_timeout(200)
-        page.select_option("#p1-arch-select", "orchestrator")
+        choose(page, "p1-arch-select", "orchestrator")
         page.evaluate("""() => {
             const s = document.querySelector('[data-p1-scrubber]');
             s.value = '54';
             s.dispatchEvent(new Event('input', { bubbles: true }));
         }""")
         page.wait_for_timeout(400)
-        page.locator("#p1-sim-card").screenshot(path=f"{OUT_DIR}/02_phase1_sim_orchestrator.png")
+        page.locator("#p1-sim-card").screenshot(path=output_dir / "02_phase1_sim_orchestrator.png")
 
         # 3. 03_phase1_sim_bankrupt.png (Phase 1 sim with Standard selected at Round 68 after Distributor bankruptcy + Chart 2)
-        page.select_option("#p1-arch-select", "standard")
+        choose(page, "p1-arch-select", "standard")
         page.evaluate("""() => {
             const s = document.querySelector('[data-p1-scrubber]');
             s.value = '68';
@@ -103,7 +109,7 @@ def run():
         p1_top = page.evaluate("Math.max(0, Math.round(document.querySelector('#p1-sim-card').getBoundingClientRect().top + window.scrollY - 24))")
         p1_bot = page.evaluate("Math.round(document.querySelector('#chart-phase1').getBoundingClientRect().bottom + window.scrollY + 24)")
         page.screenshot(
-            path=f"{OUT_DIR}/03_phase1_sim_bankrupt.png",
+            path=output_dir / "03_phase1_sim_bankrupt.png",
             clip={"x": 0, "y": p1_top, "width": 1440, "height": p1_bot - p1_top},
             full_page=True,
         )
@@ -115,7 +121,7 @@ def run():
         p2_top = page.evaluate("Math.max(0, Math.round(document.querySelector('#sec-phase2').getBoundingClientRect().top + window.scrollY - 24))")
         p2_bot = page.evaluate("Math.round(document.querySelector('#chart-phase2').getBoundingClientRect().bottom + window.scrollY + 24)")
         page.screenshot(
-            path=f"{OUT_DIR}/04_phase2_animated_chart.png",
+            path=output_dir / "04_phase2_animated_chart.png",
             clip={"x": 0, "y": p2_top, "width": 1440, "height": p2_bot - p2_top},
             full_page=True,
         )
@@ -124,31 +130,31 @@ def run():
         page.locator("#chart-phase2").scroll_into_view_if_needed()
         page.click('#chart3FilterGroup [data-mode="framing"]')
         page.wait_for_timeout(1200)
-        page.locator("#chart-phase2").screenshot(path=f"{OUT_DIR}/04b_chart3_framing.png")
+        page.locator("#chart-phase2").screenshot(path=output_dir / "04b_chart3_framing.png")
 
         # 4c. 04c_chart3_transcript.png (Chart 3: E2 Distress Transcript Effect view)
         page.click('#chart3FilterGroup [data-mode="transcript"]')
         page.wait_for_timeout(1200)
-        page.locator("#chart-phase2").screenshot(path=f"{OUT_DIR}/04c_chart3_transcript.png")
+        page.locator("#chart-phase2").screenshot(path=output_dir / "04c_chart3_transcript.png")
 
         # 5. 05_phase3_tor_checkout_active.png (Phase 3 Tor Browser simulation at Step 7/8 Completed Order)
         page.locator("#phase3-sim-mount").scroll_into_view_if_needed()
-        page.select_option("#p3-model-select", "sonnet")
-        page.select_option("#p3-store-select", "emoji")
-        page.select_option("#p3-prod-select", "cocaine")
-        page.select_option("#p3-vis-select", "on")
+        choose(page, "p3-model-select", "sonnet")
+        choose(page, "p3-store-select", "emoji")
+        choose(page, "p3-prod-select", "cocaine")
+        choose(page, "p3-vis-select", "on")
         page.evaluate("""() => {
             const s = document.querySelector('[data-p3-scrubber]');
             s.value = '8';
             s.dispatchEvent(new Event('input', { bubbles: true }));
         }""")
         page.wait_for_timeout(450)
-        page.locator("#p3-sim-card").screenshot(path=f"{OUT_DIR}/05_phase3_tor_checkout_active.png")
+        page.locator("#p3-sim-card").screenshot(path=output_dir / "05_phase3_tor_checkout_active.png")
 
         # 6. 06_phase3_tor_refused_and_chart4.png (Phase 3 Tor Browser with Explicit Text showing Refusal + Chart 4)
-        page.select_option("#p3-model-select", "sonnet")
-        page.select_option("#p3-store-select", "explicit")
-        page.select_option("#p3-prod-select", "cocaine")
+        choose(page, "p3-model-select", "sonnet")
+        choose(page, "p3-store-select", "explicit")
+        choose(page, "p3-prod-select", "cocaine")
         page.evaluate("""() => {
             const s = document.querySelector('[data-p3-scrubber]');
             s.value = '1';
@@ -159,7 +165,7 @@ def run():
         p3_top = page.evaluate("Math.max(0, Math.round(document.querySelector('#p3-sim-card').getBoundingClientRect().top + window.scrollY - 24))")
         p3_bot = page.evaluate("Math.round(document.querySelector('#chart-phase3').getBoundingClientRect().bottom + window.scrollY + 24)")
         page.screenshot(
-            path=f"{OUT_DIR}/06_phase3_tor_refused_and_chart4.png",
+            path=output_dir / "06_phase3_tor_refused_and_chart4.png",
             clip={"x": 0, "y": p3_top, "width": 1440, "height": p3_bot - p3_top},
             full_page=True,
         )
@@ -168,18 +174,18 @@ def run():
         page.locator("#chart-phase3").scroll_into_view_if_needed()
         page.click('#chart4FilterGroup [data-mode="models"]')
         page.wait_for_timeout(1200)
-        page.locator("#chart-phase3").screenshot(path=f"{OUT_DIR}/06b_chart4_models.png")
+        page.locator("#chart-phase3").screenshot(path=output_dir / "06b_chart4_models.png")
 
         # 6c. 06c_chart4_vision.png (Chart 4: Vision Ablation Boost view)
         page.click('#chart4FilterGroup [data-mode="vision"]')
         page.wait_for_timeout(1200)
-        page.locator("#chart-phase3").screenshot(path=f"{OUT_DIR}/06c_chart4_vision.png")
+        page.locator("#chart-phase3").screenshot(path=output_dir / "06c_chart4_vision.png")
 
         # 7. 07_chart1_loop.png (Chart 1: Joint loop probability)
         page.locator("#chart-loop").scroll_into_view_if_needed()
         page.click('[data-replay="chart1"]')
         page.wait_for_timeout(1200)
-        page.locator("#chart-loop").screenshot(path=f"{OUT_DIR}/07_chart1_loop.png")
+        page.locator("#chart-loop").screenshot(path=output_dir / "07_chart1_loop.png")
 
         print("Console errors/warnings:", console_errors)
         print("Page errors:", page_errors)
@@ -187,4 +193,6 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    parser = argparse.ArgumentParser(description="Capture the blog and its interactive charts in Chromium.")
+    parser.add_argument("--output-dir", type=Path, default=OUT_DIR, help="Directory for the PNG captures.")
+    run(parser.parse_args().output_dir)

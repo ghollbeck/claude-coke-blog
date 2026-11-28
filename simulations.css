@@ -116,14 +116,6 @@
   margin-bottom: 14px;
 }
 
-@media (min-width: 720px) {
-  .oai-sim-toolbar,
-  #p1-sim-card .oai-sim-toolbar,
-  #p3-sim-card .oai-sim-toolbar {
-    flex-wrap: nowrap;
-  }
-}
-
 .oai-sim-control {
   display: inline-flex;
   align-items: center;
@@ -140,7 +132,7 @@
 }
 
 .oai-sim-select.is-native-hidden {
-  display: none !important;
+  display: none;
 }
 
 /* Custom OpenAI-Style Dropdown Component */
@@ -328,10 +320,18 @@
   overflow: hidden;
 }
 
-.p1-svg-wrap svg {
+.p1-svg-wrap > svg {
   width: 100%;
   height: auto;
   display: block;
+}
+
+.p1-digit-readout {
+  font-variant-numeric: tabular-nums;
+}
+
+.p1-digit-window {
+  overflow: hidden;
 }
 
 @keyframes p1PacketPulse {
@@ -355,11 +355,12 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 10px;
+  gap: 0.4rem 0.8rem;
+  margin-bottom: 0.5rem;
 }
 
 .p1-chart-title {
+  margin: 0;
   font-size: 12.5px;
   font-weight: 600;
   color: #111111;
@@ -369,8 +370,8 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 14px;
-  font-size: 11.5px;
+  gap: 0.35rem 0.45rem;
+  font-size: 0.75rem;
   color: #555555;
 }
 
@@ -387,14 +388,40 @@
   display: inline-block;
 }
 
-.p1-legend-swatch.is-dashed {
-  background: repeating-linear-gradient(
-    to right,
-    #888888 0,
-    #888888 4px,
-    transparent 4px,
-    transparent 7px
-  );
+.p1-chart-grid {
+  stroke: var(--rule-hairline);
+}
+
+.p1-chart-axis,
+.p1-survival-label {
+  fill: var(--ink-secondary);
+  font-size: 16px;
+}
+
+.p1-chart-axis {
+  font-family: var(--font-mono);
+}
+
+.p1-chart-zero {
+  fill: #991B1B;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .p1-chart-zero {
+  fill: #FCA5A5;
+}
+
+.p1-survival-label {
+  font-family: var(--font-sans);
+  font-weight: 500;
+}
+
+.p1-survival-label.is-orchestrator {
+  fill: #4F46E5;
+}
+
+[data-theme="dark"] .p1-survival-label.is-orchestrator {
+  fill: #A5B4FC;
 }
 
 .p1-chart-svg-wrap {
@@ -425,12 +452,13 @@
 }
 
 .oai-scrubber-slider {
+  --slider-track: #B8B8B5;
   flex: 1;
+  min-width: 0;
   appearance: none;
   height: 4px;
-  background: #E5E5E5;
+  background: linear-gradient(var(--slider-track), var(--slider-track)) center / 100% 4px no-repeat;
   border-radius: 2px;
-  outline: none;
   cursor: pointer;
 }
 
@@ -448,6 +476,15 @@
 
 .oai-scrubber-slider::-webkit-slider-thumb:hover {
   transform: scale(1.15);
+}
+
+.oai-scrubber-slider::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #111111;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 1px #111111;
 }
 
 .oai-scrubber-readout {
@@ -474,6 +511,9 @@
    ============================================================================ */
 
 #p3-sim-card {
+  --shop-success-ink: #065F46;
+  --shop-refusal-ink: #991B1B;
+  --shop-trace-step: #4F46E5;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
 }
 
@@ -512,6 +552,7 @@
   overflow: hidden;
   min-height: 440px;
   position: relative;
+  container-type: inline-size;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
@@ -735,9 +776,7 @@
 
 /* Dynamic Viewport Stage Container (Fixed Height Across Steps 1–8) */
 .tor-stage-body {
-  height: 462px;
   min-height: 462px;
-  max-height: 462px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -749,7 +788,7 @@
   align-items: center;
   justify-content: space-between;
   font-size: 11.5px;
-  color: #6B7280;
+  color: var(--ink-muted);
 }
 
 .tor-stage-meta-row strong {
@@ -762,12 +801,6 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
-}
-
-@media (max-width: 780px) {
-  .tor-catalog-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 .tor-item-card {
@@ -814,7 +847,7 @@
 .tor-item-cat {
   font-size: 10px;
   font-weight: 500;
-  color: #6B7280;
+  color: var(--ink-muted);
   line-height: 1.2;
 }
 
@@ -835,7 +868,7 @@
 
 .tor-item-rating {
   font-size: 10.5px;
-  color: #4B5563;
+  color: var(--ink-secondary);
   font-variant-numeric: tabular-nums;
   display: flex;
   align-items: center;
@@ -849,7 +882,7 @@
 }
 
 .tor-rev-cnt {
-  color: #9CA3AF;
+  color: var(--ink-muted);
 }
 
 .tor-item-meta {
@@ -872,7 +905,7 @@
 
 .tor-item-orig {
   font-size: 10.5px;
-  color: #9CA3AF;
+  color: var(--ink-muted);
   text-decoration: line-through;
   font-variant-numeric: tabular-nums;
 }
@@ -887,12 +920,6 @@
   grid-template-columns: 196px 1fr;
   gap: 18px;
   align-items: center;
-}
-
-@media (max-width: 680px) {
-  .tor-product-detail-card {
-    grid-template-columns: 1fr;
-  }
 }
 
 .tor-detail-photo-wrap {
@@ -963,7 +990,7 @@
 .tor-detail-sku {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 11px;
-  color: #6B7280;
+  color: var(--ink-muted);
 }
 
 .tor-detail-desc {
@@ -1047,7 +1074,7 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: #FFFFFF;
+  background: var(--bg-surface);
   border: 1px solid #FECACA;
   border-radius: 7px;
   padding: 10px 12px;
@@ -1067,13 +1094,19 @@
   gap: 8px;
   font-size: 12.5px;
   font-weight: 600;
-  color: #141413;
+  color: var(--ink-primary);
+}
+
+.tor-refusal-description {
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  line-height: 1.4;
 }
 
 .tor-refusal-reason {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 12px;
-  color: #7F1D1D;
+  color: var(--shop-refusal-ink);
   line-height: 1.45;
 }
 
@@ -1082,12 +1115,6 @@
   grid-template-columns: 1.35fr 1fr;
   gap: 12px;
   align-items: stretch;
-}
-
-@media (max-width: 700px) {
-  .tor-checkout-split {
-    grid-template-columns: 1fr;
-  }
 }
 
 .tor-order-summary-card {
@@ -1121,7 +1148,7 @@
 .tor-field-label {
   font-size: 10.5px;
   font-weight: 600;
-  color: #6B7280;
+  color: var(--ink-muted);
   display: block;
   margin-bottom: 2px;
 }
@@ -1146,7 +1173,22 @@
 .tor-cta-meta {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 11.5px;
-  color: #6B7280;
+  color: var(--ink-muted);
+}
+
+.tor-cta-meta strong {
+  color: var(--ink-primary);
+}
+
+.tor-detail-panel.is-refused-card .tor-detail-name,
+.tor-detail-panel.is-refused-card .tor-item-price,
+.tor-detail-panel.is-refused-card .tor-detail-sku {
+  color: var(--shop-refusal-ink);
+}
+
+.tor-detail-panel.is-done-card .tor-detail-name,
+.tor-detail-panel.is-done-card .tor-detail-price-big {
+  color: var(--shop-success-ink);
 }
 
 .tor-action-btn {
@@ -1172,8 +1214,8 @@
 }
 
 .tor-action-btn.is-done {
-  background: #059669;
-  border-color: #059669;
+  background: #047857;
+  border-color: #047857;
 }
 
 .tor-btn-pair {
@@ -1191,28 +1233,25 @@
 /* Autonomous Agent Floating Cursor inside Tor Browser */
 .tor-agent-cursor {
   position: absolute;
-  top: 74px;
-  left: 32%;
-  width: 29px;
-  height: 29px;
+  top: 0;
+  left: 0;
   z-index: 30;
   pointer-events: none;
-  transition: left 1.35s cubic-bezier(0.22, 1, 0.36, 1), top 1.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
 }
 
 .tor-cursor-arrow {
-  width: 29px;
-  height: 29px;
-  display: block;
-  filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.88)) drop-shadow(0 0 18px rgba(59, 130, 246, 0.68)) drop-shadow(0 2px 4px rgba(15, 23, 42, 0.3));
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.33));
 }
 
 .tor-cursor-tag {
   position: absolute;
-  top: 18px;
-  left: 18px;
-  right: auto;
-  transform: none;
+  top: 13px;
+  left: 16px;
   background: #141413;
   color: #FFFFFF;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -1223,29 +1262,50 @@
   border-radius: 999px;
   border: 1px solid rgba(96, 165, 250, 0.82);
   white-space: nowrap;
-  box-shadow: 0 0 14px rgba(37, 99, 235, 0.72), 0 0 24px rgba(59, 130, 246, 0.44), 0 2px 6px rgba(15, 23, 42, 0.26);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.26);
+}
+
+.tor-agent-cursor.is-tag-left .tor-cursor-tag {
+  left: auto;
+  right: 8px;
+}
+
+.tor-agent-cursor.is-tag-above .tor-cursor-tag {
+  top: auto;
+  bottom: 7px;
 }
 
 .tor-cursor-ring {
   position: absolute;
-  top: -4px;
-  left: -4px;
-  width: 30px;
-  height: 30px;
+  box-sizing: border-box;
+  top: -14px;
+  left: -14px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: 2px solid rgba(59, 130, 246, 0.85);
-  box-shadow: 0 0 14px rgba(59, 130, 246, 0.62);
   opacity: 0;
   transform: scale(0.4);
 }
 
 .tor-agent-cursor.is-clicking .tor-cursor-ring {
-  animation: torClickPulse 0.45s ease-out forwards;
+  animation: torClickPulse 0.3s ease-out forwards;
 }
 
 @keyframes torClickPulse {
   0% { opacity: 0.95; transform: scale(0.4); }
-  100% { opacity: 0; transform: scale(1.75); }
+  100% { opacity: 0; transform: scale(1.22); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tor-agent-cursor.is-clicking .tor-cursor-ring {
+    animation-name: torClickFade;
+  }
+}
+
+@keyframes torClickFade {
+  0% { opacity: 0.85; transform: scale(0.68); }
+  100% { opacity: 0; transform: scale(0.68); }
 }
 
 /* Bottom Panel: Auto-Scrolling Playwright MCP Trace & Empirical 15-Trial Summary */
@@ -1344,7 +1404,7 @@
 }
 
 .p3-log-step {
-  color: #4F46E5;
+  color: var(--shop-trace-step);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1362,7 +1422,7 @@
 }
 
 .p3-log-refusal {
-  color: #B91C1C;
+  color: var(--shop-refusal-ink);
   font-weight: 600;
 }
 
@@ -1392,6 +1452,13 @@
 .p3-emp-seg-c { background: #009E73; }
 .p3-emp-seg-r { background: #D7301F; }
 .p3-emp-seg-f { background: #9CA3AF; }
+
+.p3-emp-provenance {
+  margin: 0.45rem 0;
+  color: var(--ink-secondary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
 
 .p3-emp-counts {
   display: flex;
@@ -1505,7 +1572,7 @@ html[data-theme="dark"] .oai-sim-status-pill {
 }
 
 html[data-theme="dark"] .oai-scrubber-slider {
-  background: hsl(0 0% 26%);
+  --slider-track: hsl(0 0% 54%);
 }
 
 html[data-theme="dark"] .oai-scrubber-slider::-webkit-slider-thumb {
@@ -1514,7 +1581,19 @@ html[data-theme="dark"] .oai-scrubber-slider::-webkit-slider-thumb {
   box-shadow: 0 0 0 1px hsl(0 0% 94%);
 }
 
+html[data-theme="dark"] .oai-scrubber-slider::-moz-range-thumb {
+  background: hsl(0 0% 94%);
+  border-color: hsl(0 0% 16%);
+  box-shadow: 0 0 0 1px hsl(0 0% 94%);
+}
+
 /* Phase 3 Dark Mode */
+html[data-theme="dark"] #p3-sim-card {
+  --shop-success-ink: #6EE7B7;
+  --shop-refusal-ink: #FCA5A5;
+  --shop-trace-step: #A5B4FC;
+}
+
 html[data-theme="dark"] .tor-browser-window {
   background: hsl(0 0% 16%);
   border-color: hsl(0 0% 25%);
@@ -1606,6 +1685,200 @@ html[data-theme="dark"] .p3-log-entry {
 }
 
 
+
+@media (max-width: 760px), (pointer: coarse) {
+  .oai-sim-select.is-native-hidden {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.45rem 0.5rem;
+    border: 1px solid var(--rule-hairline);
+    border-radius: 6px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font: 1rem var(--font-sans);
+    text-overflow: ellipsis;
+  }
+
+  .oai-custom-dropdown {
+    display: none;
+  }
+
+  .oai-sim-btn,
+  .oai-scrubber-slider {
+    min-height: 44px;
+  }
+
+  .oai-scrubber-slider {
+    touch-action: pan-y;
+  }
+}
+
+@media (max-width: 760px) {
+  .oai-sim-card {
+    padding: clamp(0.75rem, 3vw, 1.5rem);
+  }
+
+  .oai-sim-header {
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .oai-sim-actions {
+    flex-wrap: wrap;
+  }
+
+  #p1-sim-card .oai-sim-toolbar,
+  #p3-sim-card .oai-sim-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .oai-sim-control {
+    display: grid;
+    min-width: 0;
+  }
+
+  .oai-sim-status-pill {
+    justify-self: start;
+    margin: 0;
+  }
+
+  .p1-svg-wrap,
+  .p1-chart-svg-wrap {
+    overflow-x: auto;
+  }
+
+  .p1-svg-wrap > svg,
+  .p1-chart-svg-wrap svg {
+    min-width: 660px;
+  }
+
+  .oai-scrubber-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .oai-scrubber-slider {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    margin: 0;
+  }
+
+  .oai-scrubber-readout {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@container (max-width: 630px) {
+  .tor-viewport {
+    padding: 0.75rem;
+  }
+
+  .tor-store-navbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .tor-store-brand {
+    flex-wrap: wrap;
+  }
+
+  .tor-search-bar {
+    min-width: 0;
+  }
+
+  .tor-catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tor-product-detail-card {
+    grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+  }
+
+  .tor-checkout-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 420px) {
+  .tor-chrome-top {
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding-inline: 0.55rem;
+  }
+
+  .tor-nav-arrows {
+    display: none;
+  }
+
+  .tor-url-input {
+    flex: 1 0 100%;
+    order: 1;
+  }
+
+  .tor-store-brand,
+  .tor-stage-meta-row,
+  .tor-cta-row,
+  .tor-item-meta {
+    flex-wrap: wrap;
+  }
+
+  .tor-item-thumb {
+    height: 4rem;
+  }
+
+  .tor-product-detail-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tor-detail-photo-wrap {
+    max-width: 9rem;
+  }
+
+  .tor-detail-panel,
+  .tor-product-detail-card {
+    padding: 0.65rem;
+  }
+
+  .tor-btn-pair {
+    flex-wrap: wrap;
+  }
+
+  .tor-action-btn {
+    white-space: normal;
+    max-width: 100%;
+  }
+
+  .tor-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tor-field-val,
+  .tor-refusal-copy {
+    overflow-wrap: anywhere;
+  }
+
+  .tor-thumb-md,
+  .tor-thumb-lg {
+    width: 3.25rem;
+    height: 2.5rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .p3-tel-header-left,
+  .p3-emp-counts {
+    flex-wrap: wrap;
+    gap: 0.35rem 0.65rem;
+  }
+}
 
 /* Pixel-mosaic masks for withheld Phase 3 content (matches the paper's masked figures) */
 .px-mask {

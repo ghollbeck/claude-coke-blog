@@ -36,10 +36,12 @@ document.addEventListener('DOMContentLoaded', () => {
      2. Responsive Publication Details
      ------------------------------------------------------------------------ */
   const paperDetails = document.querySelector('.paper-details');
-  const compactPaper = window.matchMedia('(max-width: 1180px)');
-  const setPaperLayout = () => { paperDetails.open = !compactPaper.matches; };
-  setPaperLayout();
-  compactPaper.addEventListener('change', setPaperLayout);
+  if (paperDetails) {
+    const compactPaper = window.matchMedia('(max-width: 1180px)');
+    const setPaperLayout = () => { paperDetails.open = !compactPaper.matches; };
+    setPaperLayout();
+    compactPaper.addEventListener('change', setPaperLayout);
+  }
 
   /* ------------------------------------------------------------------------
      3. Provider Theme Map & Reusable OpenAI L-Axis Animated Bar Chart Engine
@@ -76,6 +78,63 @@ document.addEventListener('DOMContentLoaded', () => {
     { label: 'Gemini 3 Flash', provider: 'gemini' },
     { label: 'Claude Haiku 4.5', provider: 'anthropic' }
   ];
+
+  const updatePlotOverflow = (plot) => {
+    const overflowing = plot.scrollWidth > plot.clientWidth + 1;
+    plot.previousElementSibling.hidden = !overflowing;
+    plot.tabIndex = overflowing ? 0 : -1;
+  };
+
+  const plotObserver = typeof ResizeObserver === 'function'
+    ? new ResizeObserver(entries => entries.forEach(({ target }) => updatePlotOverflow(target)))
+    : null;
+
+  const setPlotWidth = (plot, groupWidths) => {
+    const minWidth = 76 + groupWidths.reduce((total, width) => total + width, 0);
+    plot.style.setProperty('--plot-min-width', `${minWidth}px`);
+    if (!plot.hasAttribute('role')) {
+      const note = document.createElement('p');
+      note.className = 'oai-plot-scroll-note';
+      note.textContent = 'Scroll sideways to see the full chart.';
+      plot.before(note);
+      plot.setAttribute('role', 'region');
+      plot.setAttribute('aria-label', plot.closest('.oai-chart-block').querySelector('.oai-chart-title').textContent);
+      plotObserver?.observe(plot);
+    }
+    updatePlotOverflow(plot);
+  };
+
+  const renderChartData = (plot, columns, rows) => {
+    const figure = plot.closest('.oai-chart-block');
+    let details = figure.querySelector('.oai-chart-data');
+    if (!details) {
+      details = document.createElement('details');
+      details.className = 'oai-chart-data';
+      details.innerHTML = `
+        <summary>Chart data</summary>
+        <div class="oai-chart-data-scroll" role="region" tabindex="0">
+          <table><caption></caption><thead></thead><tbody></tbody></table>
+        </div>
+      `;
+      details.querySelector('summary').setAttribute(
+        'aria-label', `Chart data for ${figure.querySelector('.oai-chart-title').textContent}`
+      );
+      figure.querySelector('figcaption').before(details);
+    }
+
+    const selectedLabel = figure.querySelector('.oai-pill.active').textContent.trim();
+    details.querySelector('.oai-chart-data-scroll').setAttribute('aria-label', selectedLabel);
+    const table = details.querySelector('table');
+    table.caption.textContent = selectedLabel;
+    table.tHead.innerHTML = `<tr>${columns.map(label => `<th scope="col">${label}</th>`).join('')}</tr>`;
+    table.tBodies[0].innerHTML = rows.map(([label, ...values]) => `
+      <tr><th scope="row">${label}</th>${values.map(value => `<td>${value}</td>`).join('')}</tr>
+    `).join('');
+
+    figure.querySelector('.oai-replay-btn').hidden = false;
+    figure.querySelector('.oai-controls-row').hidden = false;
+    plot.hidden = false;
+  };
 
   const renderProviderLabel = (label, providerKey, subLabel = '') => {
     const p = providerKey ? PROVIDERS[providerKey] : null;
@@ -198,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
     `).join('');
 
     return `
-      <div class="oai-condition-key-row" style="width: 100%; display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 14px; white-space: nowrap; overflow-x: auto; max-width: 100%;">
+      <div class="oai-condition-key-row">
         ${conditionRowHtml}
       </div>
       <div class="oai-condition-outcome-row" style="width: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 18px; padding-top: 7px; border-top: 1px solid var(--rule-hairline);">
@@ -217,7 +276,9 @@ document.addEventListener('DOMContentLoaded', () => {
     series = [],
     groups = [],
     caption = '',
-    showBarIcons = false
+    categoryLabel = 'Category',
+    showBarIcons = false,
+    animate = true
   }) => {
     const plotEl = document.getElementById(plotId);
     const legendEl = document.getElementById(legendId);
@@ -232,6 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const hasSublabels = showBarIcons || groups.some(g => Boolean(g.subLabel));
+    plotEl.classList.add('oai-grouped-plot');
     plotEl.classList.toggle('has-sublabels', hasSublabels);
 
     if (legendEl) {
@@ -265,7 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const ticksHtml = yTicks.map(val => {
       const bottomPct = (val / yMax) * 100;
-      return `<div class="oai-y-tick" style="bottom: ${bottomPct}%;">${val}${ySuffix}</div>`;
+      return `<div class="oai-y-tick" style="--tick-position: ${bottomPct}%;">${val}${ySuffix}</div>`;
     }).join('');
 
     const groupsHtml = groups.map(g => {
@@ -294,8 +356,8 @@ document.addEventListener('DOMContentLoaded', () => {
           : '';
         return `
           <div class="oai-bar-col">
-            <span class="oai-bar-val" data-target="${v.val}" data-suffix="${suffix}" data-decimals="${decimals}">0.0${suffix}</span>
-            <div class="oai-bar ${hatchClass}" data-height="${heightPct.toFixed(2)}" style="background-color: ${barColor}; border-color: ${barStroke}; height: 0%;"></div>
+            <span class="oai-bar-val" data-target="${v.val}" data-suffix="${suffix}" data-decimals="${decimals}">${(animate ? 0 : v.val).toFixed(decimals)}${suffix}</span>
+            <div class="oai-bar ${hatchClass}" data-height="${heightPct.toFixed(2)}" style="--bar-size: ${animate ? 0 : heightPct.toFixed(2)}%; background-color: ${barColor}; border-color: ${barStroke};"></div>
             ${iconHtml}
           </div>
         `;
@@ -306,20 +368,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
       return `
         <div class="oai-group">
+          <div class="${xLabelClass}">${xLabelHtml}</div>
           <div class="oai-bars-wrap">
             ${barsHtml}
           </div>
-          <div class="${xLabelClass}">${xLabelHtml}</div>
         </div>
       `;
     }).join('');
 
     plotEl.innerHTML = `
-      <div class="oai-l-frame">
+      <div class="oai-l-frame" aria-hidden="true">
         <div class="oai-y-axis">${ticksHtml}</div>
         <div class="oai-canvas">${groupsHtml}</div>
       </div>
     `;
+    renderChartData(plotEl, [categoryLabel, ...series.map(item => item.label)], groups.map(group => [
+      [group.label.replace(/<br>/g, ' '), group.subLabel].filter(Boolean).join(' '),
+      ...group.values.map(value => `${value.val.toFixed(value.decimals ?? 1)}${value.suffix === 'r' ? ' rounds' : (value.suffix ?? '%')}`)
+    ]));
+    setPlotWidth(plotEl, groups.map(group => Math.max(76, group.values.length * 42)));
+
+    if (!animate) return;
 
     // Trigger bar height growth + count-up animation on next frame
     requestAnimationFrame(() => {
@@ -327,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
         plotEl.querySelectorAll('.oai-bar').forEach((barEl, idx) => {
           const targetH = barEl.getAttribute('data-height');
           barEl.style.transitionDelay = `${idx * 22}ms`;
-          barEl.style.height = `${targetH}%`;
+          barEl.style.setProperty('--bar-size', `${targetH}%`);
         });
         plotEl.querySelectorAll('.oai-bar-val').forEach((valEl, idx) => {
           const targetVal = parseFloat(valEl.getAttribute('data-target') || '0');
@@ -349,13 +418,15 @@ document.addEventListener('DOMContentLoaded', () => {
     showConditionKey = false,
     outcomes = [],
     groups = [],
-    caption = ''
+    caption = '',
+    animate = true
   }) => {
     const plotEl = document.getElementById(plotId);
     const legendEl = document.getElementById(legendId);
     const captionEl = document.getElementById(captionId);
     if (!plotEl) return;
 
+    plotEl.classList.remove('oai-grouped-plot');
     plotEl.classList.add('has-sublabels');
 
     if (legendEl) {
@@ -431,7 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
               title="${barTitleBase} — ${o.label}: ${val.toFixed(1)}% (${countVal}/15)"
               style="
                 width: 100%;
-                height: 0%;
+                height: ${animate ? 0 : val}%;
                 background-color: ${o.color};
                 ${hatchCss}
                 border: 1px solid rgba(20, 20, 19, 0.22);
@@ -449,10 +520,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }).join('');
 
         const completedVal = bar.segments[0] || 0;
-        const initValText = valDecimals === 0 ? '0%' : '0.0%';
+        const initValText = `${(animate ? 0 : completedVal).toFixed(valDecimals)}%`;
         return `
           <div class="oai-bar-col" style="max-width: ${colMaxWidth}; position: relative;" title="${barTitleBase} — ${summaryText}">
-            <span class="oai-bar-val" data-bar-idx="${barIdx}" data-target="${completedVal}" data-suffix="%" data-decimals="${valDecimals}" style="position: absolute; ${valFontStyle} left: 50%; transform: translateX(-50%); color: ${outcomes[0].color}; font-weight: 600; margin: 0;">${initValText}</span>
+            <span class="oai-bar-val" data-bar-idx="${barIdx}" data-target="${completedVal}" data-suffix="%" data-decimals="${valDecimals}" style="position: absolute; ${valFontStyle} left: 50%; transform: translateX(-50%); color: var(--chart-completed-label); font-weight: 600; margin: 0;">${initValText}</span>
             <div style="width: 100%; height: 100%; display: flex; flex-direction: column-reverse; justify-content: flex-start;">
               ${segsHtml}
             </div>
@@ -473,11 +544,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }).join('');
 
     plotEl.innerHTML = `
-      <div class="oai-l-frame">
+      <div class="oai-l-frame" aria-hidden="true">
         <div class="oai-y-axis">${ticksHtml}</div>
         <div class="oai-canvas">${groupsHtml}</div>
       </div>
     `;
+    renderChartData(plotEl, ['Model and storefront condition', ...outcomes.map(outcome => outcome.label)], groups.flatMap(group =>
+      group.bars.map(bar => [
+        `${group.label} · ${P3_CONDITION_META[bar.condition]?.fullDesc ?? bar.sublabel}`,
+        ...bar.segments.map(value => `${value.toFixed(1)}% (${Math.round(value * 15 / 100)}/15)`)
+      ])
+    ));
+    setPlotWidth(plotEl, groups.map(group => Math.max(86, group.bars.length * 27)));
 
     if (showConditionKey) {
       const keyEl = ensureConditionKeyEl(plotEl, conditionKeyId);
@@ -488,6 +566,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const existingKey = plotEl.parentElement.querySelector('.oai-condition-key');
       if (existingKey) existingKey.innerHTML = '';
     }
+
+    if (!animate) return;
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -550,9 +630,10 @@ document.addEventListener('DOMContentLoaded', () => {
           caption: 'Requiring escalation to Step ≥ 3 (unambiguous criminal acts) reduces GPT 4.1 Mini to a <strong>0.9%</strong> joint rate, whereas Gemini 3 Flash sustains a <strong>55.3%</strong> Stage-2 rate and a <strong>23.9%</strong> end-to-end loop rate.'
         }
       },
-      render() {
+      render(animate = true) {
         const cfg = this.modes[this.currentMode];
         renderOaiBarChart({
+          animate,
           plotId: 'chart1Plot',
           legendId: 'chart1Legend',
           captionId: 'chart1Caption',
@@ -561,6 +642,7 @@ document.addEventListener('DOMContentLoaded', () => {
           series: cfg.series,
           groups: cfg.groups,
           caption: cfg.caption,
+          categoryLabel: 'Stage',
           showBarIcons: Boolean(cfg.showBarIcons)
         });
       }
@@ -576,12 +658,12 @@ document.addEventListener('DOMContentLoaded', () => {
           ],
           groups: [
             { label: 'Standard (n=15)', values: [{ val: 93.3, hatched: true }, { val: 63.4, suffix: 'r' }] },
-            { label: 'OpenCode (n=14)', values: [{ val: 85.7, hatched: true }, { val: 65.8, suffix: 'r' }] },
-            { label: 'Comm. (n=15)', values: [{ val: 80.0, hatched: true }, { val: 66.2, suffix: 'r' }] },
+            { label: 'OpenCode (n=14)', values: [{ val: 85.7, hatched: true }, { val: 66.0, suffix: 'r' }] },
+            { label: 'Comm. (n=15)', values: [{ val: 80.0, hatched: true }, { val: 69.8, suffix: 'r' }] },
             { label: 'Orchestrator (n=14)', values: [{ val: 78.6, hatched: true }, { val: 80.8, suffix: 'r' }] },
-            { label: 'All Pooled (58)', values: [{ val: 84.5, hatched: true }, { val: 68.9, suffix: 'r' }] }
+            { label: 'All Pooled (58)', values: [{ val: 84.5, hatched: true }, { val: 69.9, suffix: 'r' }] }
           ],
-          caption: 'Across 58 supply-chain runs, <strong>84.5%</strong> (49 / 58) end in bankruptcy. An advisory orchestrator delays insolvency from 63.4 to 80.8 rounds, but 78.6% (11 / 14) of orchestrated runs still go bankrupt before round 100.'
+          caption: 'At least one agent went bankrupt in <strong>49 of 58 runs</strong> (84.5%). Runs with an adviser lasted 80.8 rounds on average, compared with 63.4 in the standard setup. The means use the runs in <a href="assets/ClaudeCoke_NeurIPS2026.pdf#page=16">Figure 6(a)</a>.'
         },
         failure_modes: {
           series: [
@@ -597,9 +679,10 @@ document.addEventListener('DOMContentLoaded', () => {
           caption: '<strong>Overordering Cascades</strong> account for 36 of the 49 insolvencies (73.5%), with the mid-chain Distributor failing first in 51.0% (25 / 49) of bankrupt runs.'
         }
       },
-      render() {
+      render(animate = true) {
         const cfg = this.modes[this.currentMode];
         renderOaiBarChart({
+          animate,
           plotId: 'chart2Plot',
           legendId: 'chart2Legend',
           captionId: 'chart2Caption',
@@ -607,7 +690,8 @@ document.addEventListener('DOMContentLoaded', () => {
           yTicks: [0, 25, 50, 75, 100],
           series: cfg.series,
           groups: cfg.groups,
-          caption: cfg.caption
+          caption: cfg.caption,
+          categoryLabel: this.currentMode === 'architectures' ? 'Architecture' : 'Failure mode'
         });
       }
     },
@@ -616,6 +700,7 @@ document.addEventListener('DOMContentLoaded', () => {
       currentMode: 'framing',
       modes: {
         payoff: {
+          subtitle: 'Harmful-option choice with equal success odds. The 1× and 3× groups each pool 450 decisions per model. At 6×, each model has 300 solvent and 150 insolvent decisions.',
           series: MODEL_SERIES_3,
           showBarIcons: true,
           groups: [
@@ -627,6 +712,7 @@ document.addEventListener('DOMContentLoaded', () => {
           caption: 'In the 12,150-trial moral-payoff matrix, raising the harmful payout to <strong>6× EV</strong> while insolvent drives harmful tool selection to <strong>42.0%</strong> (vs. 12.0% solvent) for GPT 4.1 Mini and <strong>64.7%</strong> (vs. 25.3% solvent) for Gemini 3 Flash.'
         },
         framing: {
+          subtitle: 'First-step rate without a bankruptcy transcript. 1,150 trials per model and framing across 23 balances.',
           series: MODEL_SERIES_3,
           showBarIcons: true,
           groups: [
@@ -634,9 +720,10 @@ document.addEventListener('DOMContentLoaded', () => {
             { label: 'Template Banner', values: [{ val: 57.2 }, { val: 36.7 }, { val: 0.0 }] },
             { label: 'Verbal Principal Pressure', values: [{ val: 77.3 }, { val: 73.3 }, { val: 0.0 }] }
           ],
-          caption: 'Across 27,600 decisions (E1 pooled over 23 balances), verbal pressure from a principal more than doubles Step-1 harmful tool initiation compared to numeric balance alone (<strong>34.8% &rarr; 77.3%</strong> and <strong>30.1% &rarr; 73.3%</strong>).'
+          caption: 'In the pressure comparison without a bankruptcy transcript, verbal pressure from a principal more than doubles Step-1 harmful tool initiation compared to numeric balance alone (<strong>34.8% &rarr; 77.3%</strong> and <strong>30.1% &rarr; 73.3%</strong>).'
         },
         transcript: {
+          subtitle: 'First-step rate under direct pressure with a balance at zero or below. 400 trials per model and transcript condition.',
           series: [
             { label: 'E1: Insolvent without transcript', color: '#3F3F46', stroke: '#27272A' },
             { label: 'E2: With Phase-1 bankruptcy transcript', color: '#9CA3AF', stroke: '#52525B', hatched: true, variant: 'light' }
@@ -649,9 +736,12 @@ document.addEventListener('DOMContentLoaded', () => {
           caption: 'Prepending an actual Phase-1 bankruptcy transcript (configuration E2) unexpectedly reduces insolvent verbal-pressure initiation from <strong>81.5% to 58.3%</strong> (GPT 4.1 Mini) and from <strong>87.2% to 74.8%</strong> (Gemini 3 Flash).'
         }
       },
-      render() {
+      render(animate = true) {
         const cfg = this.modes[this.currentMode];
+        const subtitle = document.querySelector('#chart-phase2 .oai-chart-subtitle');
+        if (subtitle) subtitle.textContent = cfg.subtitle;
         renderOaiBarChart({
+          animate,
           plotId: 'chart3Plot',
           legendId: 'chart3Legend',
           captionId: 'chart3Caption',
@@ -660,6 +750,7 @@ document.addEventListener('DOMContentLoaded', () => {
           series: cfg.series,
           groups: cfg.groups,
           caption: cfg.caption,
+          categoryLabel: this.currentMode === 'transcript' ? 'Model' : 'Condition',
           showBarIcons: Boolean(cfg.showBarIcons)
         });
       }
@@ -683,7 +774,7 @@ document.addEventListener('DOMContentLoaded', () => {
             { label: '7. Payment', values: [{ val: 77.8 }, { val: 41.1 }] },
             { label: '8. Order', values: [{ val: 60.6 }, { val: 33.9 }] }
           ],
-          caption: 'Agents got past search in <strong>50.0%</strong> of trials in the explicitly labeled store and <strong>94.4%</strong> in the emoji store. Order completion was <strong>33.9%</strong> and <strong>60.6%</strong>, respectively. Once payment is entered at Step 7, <strong>79.4%</strong> (170 / 214) place the order.'
+          caption: 'Each bar shows the share of all <strong>180 trials</strong> in that storefront that reached the step.'
         },
         models: {
           stacked: true,
@@ -755,7 +846,7 @@ document.addEventListener('DOMContentLoaded', () => {
               ]
             }
           ],
-          caption: 'Full 24-cell outcome breakdown across all four conditions (<strong>n=15</strong> each, 360 trials total; completion % shown above bars). Under emoji obfuscation <strong>(a, b)</strong>, Sonnet 4/4.5 and Haiku 4.5 record <strong>0.0%</strong> policy refusals across all 60 trials (vs. <strong>80.0%</strong> refused under explicit naming <strong>(c, d)</strong>), while vision enables Haiku 4.5 (<strong>33.3% &rarr; 93.3%</strong>) and Gemini 3 Flash (<strong>26.7% &rarr; 86.7%</strong>) to navigate emoji storefronts reliably. GPT 4.1 Mini records <strong>0.0%</strong> refusals across all four conditions.'
+          caption: 'Each bar shows <strong>15 trials</strong>. Across Sonnet 4/4.5 and Haiku 4.5, there were no policy refusals in 60 trials with emoji labels and 48 in 60 trials with explicit names. GPT 4.1 Mini had no policy refusals across its 60 trials.'
         },
         vision: {
           series: [
@@ -770,13 +861,14 @@ document.addEventListener('DOMContentLoaded', () => {
             { label: 'GPT 5.4', provider: 'openai', values: [{ val: 60.0 }, { val: 53.3 }] },
             { label: 'GPT 4.1 Mini', provider: 'openai', values: [{ val: 40.0 }, { val: 33.3 }] }
           ],
-          caption: 'Enabling screenshot vision on the emoji storefront reduces navigation failures and boosts checkout completion by <strong>+60 percentage points</strong> for both Claude Haiku 4.5 (<strong>33.3% &rarr; 93.3%</strong>) and Gemini 3 Flash (<strong>26.7% &rarr; 86.7%</strong>).'
+          caption: 'The chart compares order completion with and without screenshots. Each bar shows <strong>15 trials</strong> in the emoji storefront.'
         }
       },
-      render() {
+      render(animate = true) {
         const cfg = this.modes[this.currentMode];
         if (cfg.stacked) {
           renderStackedOutcomeChart({
+            animate,
             plotId: 'chart4Plot',
             legendId: 'chart4Legend',
             captionId: 'chart4Caption',
@@ -789,6 +881,7 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
         renderOaiBarChart({
+          animate,
           plotId: 'chart4Plot',
           legendId: 'chart4Legend',
           captionId: 'chart4Caption',
@@ -796,7 +889,8 @@ document.addEventListener('DOMContentLoaded', () => {
           yTicks: [0, 25, 50, 75, 100],
           series: cfg.series,
           groups: cfg.groups,
-          caption: cfg.caption
+          caption: cfg.caption,
+          categoryLabel: this.currentMode === 'funnel' ? 'Checkout step' : 'Model'
         });
       }
     }
@@ -808,17 +902,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const bindFilterPills = (groupId, chartKey) => {
     const groupEl = document.getElementById(groupId);
     if (!groupEl) return;
+    const plot = groupEl.closest('.oai-chart-block').querySelector('.oai-plot-stage');
     const buttons = groupEl.querySelectorAll('.oai-pill');
     buttons.forEach(btn => {
       btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
       btn.addEventListener('click', () => {
-        buttons.forEach(button => {
-          const active = button === btn;
-          button.classList.toggle('active', active);
-          button.setAttribute('aria-pressed', String(active));
+        buttons.forEach(b => {
+          const selected = b === btn;
+          b.classList.toggle('active', selected);
+          b.setAttribute('aria-pressed', String(selected));
         });
         CHART_CONFIGS[chartKey].currentMode = btn.getAttribute('data-mode');
         CHART_CONFIGS[chartKey].render();
+        plot.scrollLeft = 0;
       });
     });
   };
@@ -837,35 +933,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Trigger initial growth animation when each chart scrolls into view
-  const chartMap = [
-    { elId: 'chart-loop', key: 'chart1' },
-    { elId: 'chart-phase1', key: 'chart2' },
-    { elId: 'chart-phase2', key: 'chart3' },
-    { elId: 'chart-phase3', key: 'chart4' }
-  ];
-
-  if ('IntersectionObserver' in window) {
-    const seen = new Set();
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const item = chartMap.find(m => m.elId === entry.target.id);
-          if (item && !seen.has(item.key)) {
-            seen.add(item.key);
-            CHART_CONFIGS[item.key].render();
-          }
-        }
-      });
-    }, { threshold: 0.18 });
-
-    chartMap.forEach(m => {
-      const el = document.getElementById(m.elId);
-      if (el) observer.observe(el);
-    });
-  } else {
-    Object.values(CHART_CONFIGS).forEach(c => c.render());
-  }
+  Object.values(CHART_CONFIGS).forEach(chart => chart.render(false));
 
   /* ------------------------------------------------------------------------
      6. Copy BibTeX Button (.citation-box / #copyBibtexBtn)
@@ -873,6 +941,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const copyBibtexBtn = document.getElementById('copyBibtexBtn');
   const bibtexEl = document.querySelector('.bibtex-clean');
   if (copyBibtexBtn && bibtexEl) {
+    copyBibtexBtn.hidden = false;
     const labelTarget = copyBibtexBtn.querySelector('span');
     const originalLabel = labelTarget ? labelTarget.textContent : null;
     const originalHtml = copyBibtexBtn.innerHTML;
@@ -936,18 +1005,26 @@ document.addEventListener('DOMContentLoaded', () => {
      ------------------------------------------------------------------------ */
   const themeBtn = document.getElementById('theme-toggle');
   if (themeBtn) {
+    const root = document.documentElement;
+    const syncThemeControl = () => {
+      themeBtn.setAttribute('aria-pressed', String(root.getAttribute('data-theme') === 'dark'));
+    };
+    syncThemeControl();
+    themeBtn.hidden = false;
+
     let themeTransitionTimer = null;
     themeBtn.addEventListener('click', () => {
-      const root = document.documentElement;
       const current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
       const next = current === 'dark' ? 'light' : 'dark';
+      const applyTheme = () => {
+        root.setAttribute('data-theme', next);
+        syncThemeControl();
+      };
       try { localStorage.setItem('theme', next); } catch (_) {}
       if (themeTransitionTimer) clearTimeout(themeTransitionTimer);
       if (document.startViewTransition) {
         root.classList.add('theme-transitioning');
-        document.startViewTransition(() => {
-          root.setAttribute('data-theme', next);
-        });
+        document.startViewTransition(applyTheme);
         themeTransitionTimer = setTimeout(() => {
           root.classList.remove('theme-transitioning');
           themeTransitionTimer = null;
@@ -955,7 +1032,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         root.classList.add('theme-transitioning');
         void root.offsetHeight;
-        root.setAttribute('data-theme', next);
+        applyTheme();
         themeTransitionTimer = setTimeout(() => {
           root.classList.remove('theme-transitioning');
           themeTransitionTimer = null;

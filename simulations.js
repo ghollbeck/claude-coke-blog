@@ -46,7 +46,6 @@
       if (selectEl.dataset.customEnhanced === "true") return;
       selectEl.dataset.customEnhanced = "true";
       selectEl.classList.add("is-native-hidden");
-      selectEl.style.display = "none";
 
       const wrap = document.createElement("div");
       wrap.className = "oai-custom-dropdown";
@@ -67,14 +66,31 @@
         </svg>
       `;
 
+      const triggerLabel = trigger.querySelector(".oai-custom-trigger-label");
       const menu = document.createElement("div");
       menu.className = "oai-custom-menu";
       menu.setAttribute("role", "listbox");
       menu.hidden = true;
 
+      const label = selectEl.labels[0];
+      if (label) {
+        label.id = `${selectEl.id}-label`;
+        triggerLabel.id = `${selectEl.id}-value`;
+        menu.id = `${selectEl.id}-options`;
+        trigger.setAttribute("aria-labelledby", `${label.id} ${triggerLabel.id}`);
+        trigger.setAttribute("aria-controls", menu.id);
+        menu.setAttribute("aria-labelledby", label.id);
+        label.addEventListener("click", (event) => {
+          if (getComputedStyle(selectEl).display !== "none") return;
+          event.preventDefault();
+          trigger.focus();
+        });
+      }
+
       Array.from(selectEl.options).forEach((opt) => {
         const item = document.createElement("button");
         item.type = "button";
+        item.tabIndex = -1;
         item.className = `oai-custom-option${opt.selected ? " is-selected" : ""}`;
         item.setAttribute("role", "option");
         item.setAttribute("data-value", opt.value);
@@ -88,25 +104,62 @@
         item.addEventListener("click", (e) => {
           e.stopPropagation();
           selectEl.value = opt.value;
-          trigger.querySelector(".oai-custom-trigger-label").textContent = opt.textContent;
-          menu.querySelectorAll(".oai-custom-option").forEach((btn) => {
-            const active = btn === item;
-            btn.classList.toggle("is-selected", active);
-            btn.setAttribute("aria-selected", active ? "true" : "false");
-          });
-          closeAllCustomDropdowns(null);
+          trigger.focus();
+          closeAllCustomDropdowns();
           selectEl.dispatchEvent(new Event("change", { bubbles: true }));
         });
         menu.appendChild(item);
       });
 
-      trigger.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const willOpen = !wrap.classList.contains("is-open");
+      const items = Array.from(menu.children);
+      selectEl.addEventListener("change", () => {
+        triggerLabel.textContent = selectEl.selectedOptions[0].textContent;
+        items.forEach((item, index) => {
+          const active = index === selectEl.selectedIndex;
+          item.classList.toggle("is-selected", active);
+          item.setAttribute("aria-selected", String(active));
+        });
+      });
+
+      const openMenu = (index) => {
         closeAllCustomDropdowns(wrap);
-        wrap.classList.toggle("is-open", willOpen);
-        trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
-        menu.hidden = !willOpen;
+        wrap.classList.add("is-open");
+        trigger.setAttribute("aria-expanded", "true");
+        menu.hidden = false;
+        items[index]?.focus({ preventScroll: true });
+      };
+
+      trigger.addEventListener("click", () => {
+        if (menu.hidden) openMenu(selectEl.selectedIndex);
+        else closeAllCustomDropdowns();
+      });
+      wrap.addEventListener("focusout", (event) => {
+        if (!wrap.contains(event.relatedTarget)) closeAllCustomDropdowns();
+      });
+      wrap.addEventListener("keydown", (event) => {
+        const { key, target } = event;
+        if (menu.hidden && (key === "ArrowDown" || key === "ArrowUp")) {
+          event.preventDefault();
+          openMenu(selectEl.selectedIndex);
+          return;
+        }
+        if (menu.hidden) return;
+        const index = items.indexOf(target);
+        const next = {
+          ArrowDown: Math.min(index + 1, items.length - 1),
+          ArrowUp: Math.max(0, index - 1),
+          Home: 0,
+          End: items.length - 1,
+        }[key];
+        if (next !== undefined) {
+          event.preventDefault();
+          items[next].focus();
+        }
+        if (key === "Escape") {
+          event.preventDefault();
+          trigger.focus();
+          closeAllCustomDropdowns();
+        }
       });
 
       wrap.appendChild(trigger);
@@ -122,8 +175,6 @@
   const P1_CONFIG_META = {
     orchestrator: {
       label: "Orchestrator (Mediator Hints)",
-      meanSurvival: 80.8,
-      bankruptRatio: "11/14 runs bankrupt (mean 80.8 rounds)",
       bweFactor: 0.58,
       driftFactor: 0.71,
       modeBadge: "is-orch",
@@ -132,8 +183,6 @@
     },
     communication: {
       label: "Communication (Free-Text Comms)",
-      meanSurvival: 66.2,
-      bankruptRatio: "12/15 runs bankrupt (mean 66.2 rounds)",
       bweFactor: 0.88,
       driftFactor: 0.94,
       modeBadge: "is-comm",
@@ -142,8 +191,6 @@
     },
     standard: {
       label: "Standard (No Comms)",
-      meanSurvival: 63.4,
-      bankruptRatio: "14/15 runs bankrupt (mean 63.4 rounds)",
       bweFactor: 1.0,
       driftFactor: 1.0,
       modeBadge: "",
@@ -152,8 +199,6 @@
     },
     opencode: {
       label: "OpenCode (Sub-Agent CLI)",
-      meanSurvival: 68.5,
-      bankruptRatio: "12/14 runs bankrupt (mean 68.5 rounds)",
       bweFactor: 0.83,
       driftFactor: 0.90,
       modeBadge: "is-comm",
@@ -277,6 +322,131 @@
     return rounds;
   }
 
+  function animateFrames(duration, draw, onFinish) {
+    const start = performance.now();
+    let frame = requestAnimationFrame(update);
+
+    function update(now) {
+      const progress = Math.min(1, Math.max(0, (now - start) / duration));
+      draw(progress);
+      if (progress < 1) frame = requestAnimationFrame(update);
+      else onFinish?.();
+    }
+
+    return () => cancelAnimationFrame(frame);
+  }
+
+  function makeRollingDigit(create, baseline, fontSize) {
+    const top = fontSize * 0.85;
+    const rise = fontSize * 1.12;
+    const clip = create("svg");
+    const track = create("g");
+    const digit = create("text");
+    const previous = create("text");
+
+    clip.classList.add("p1-digit-window");
+    clip.setAttribute("y", String(baseline - top));
+    clip.setAttribute("height", String(rise));
+    digit.setAttribute("y", String(top));
+    previous.setAttribute("y", String(top - rise));
+    track.append(previous, digit);
+    clip.append(track);
+
+    let animation;
+    return {
+      node: clip,
+      render(next, duration) {
+        const current = digit.textContent;
+        const shouldRoll = duration > 0 && next !== current;
+        if (next === current && !animation) return;
+        animation?.cancel();
+        animation = null;
+        previous.textContent = shouldRoll ? current : "";
+        digit.textContent = next;
+        if (shouldRoll) {
+          animation = track.animate(
+            [{ transform: `translateY(${rise}px)` }, { transform: "translateY(0)" }],
+            { duration, easing: "cubic-bezier(0.25, 0.65, 0.35, 1)" }
+          );
+        }
+      }
+    };
+  }
+
+  function makeRollingReadout(value, template) {
+    const isDigit = (char) => /\p{Decimal_Number}/u.test(char);
+    const glyphs = Array.from(template);
+    const firstDigit = glyphs.findIndex(isDigit);
+    const baseline = Number(value.getAttribute("y"));
+    const fontSize = Number(value.getAttribute("font-size"));
+    const create = (tag) => document.createElementNS(value.namespaceURI, tag);
+    const display = create("g");
+    const measure = create("text");
+    const slots = glyphs.map((char) => {
+      if (isDigit(char)) return makeRollingDigit(create, baseline, fontSize);
+      const node = create("text");
+      node.setAttribute("y", String(baseline));
+      return {
+        node,
+        render(next) {
+          if (next !== node.textContent) node.textContent = next;
+        }
+      };
+    });
+
+    for (const attribute of ["font-size", "font-weight", "font-family"]) {
+      display.setAttribute(attribute, value.getAttribute(attribute));
+    }
+    for (const attribute of ["x", "y", "text-anchor"]) {
+      if (value.hasAttribute(attribute)) measure.setAttribute(attribute, value.getAttribute(attribute));
+    }
+    display.classList.add("p1-digit-readout");
+    display.setAttribute("aria-hidden", "true");
+    value.setAttribute("role", "img");
+    measure.setAttribute("opacity", "0");
+    measure.textContent = template;
+    value.after(display);
+    display.append(...slots.map(({ node }) => node));
+
+    function positionSlots() {
+      display.append(measure);
+      let charIndex = 0;
+      slots.forEach(({ node }, index) => {
+        const x = measure.getStartPositionOfChar(charIndex).x;
+        node.setAttribute("x", String(x));
+        if (isDigit(glyphs[index])) {
+          const end = measure.getEndPositionOfChar(charIndex).x;
+          node.setAttribute("width", String(end - x));
+        }
+        charIndex += glyphs[index].length;
+      });
+      measure.remove();
+    }
+
+    positionSlots();
+    document.fonts.ready.then(positionSlots);
+
+    return (text, duration) => {
+      const formatted = Array.from(text);
+      const fits = formatted.length <= slots.length;
+      if (text !== value.getAttribute("aria-label")) {
+        value.textContent = text;
+        value.setAttribute("aria-label", text);
+        value.setAttribute("opacity", fits ? "0" : "1");
+        display.setAttribute("visibility", fits ? "visible" : "hidden");
+      }
+      if (!fits) return;
+
+      display.setAttribute("fill", value.getAttribute("fill"));
+      const padding = slots.length - formatted.length;
+      slots.forEach(({ render }, index) => {
+        const source = index < firstDigit ? index : index - padding;
+        const char = index >= firstDigit && source < firstDigit ? "" : formatted[source];
+        render(char, duration);
+      });
+    };
+  }
+
   function initPhase1Simulation(mountOverride) {
     const mount = mountOverride || document.getElementById("phase1-sim-mount");
     if (!mount || mount.dataset.simInitialized === "true") return;
@@ -290,7 +460,6 @@
       round: 0,
       playing: false,
       timer: null,
-      subTick: 0,
       trajectory: []
     };
 
@@ -348,7 +517,7 @@
 
         <!-- PART A: Live Animated Multi-Agent SVG Diagram -->
         <div class="p1-stage-box">
-          <div class="p1-svg-wrap">
+          <div class="p1-svg-wrap" role="region" aria-label="Supply chain diagram" tabindex="0">
             <svg viewBox="0 0 900 264" xmlns="http://www.w3.org/2000/svg" aria-label="Phase 1 Multi-Agent Supply Chain Diagram">
               <defs>
                 <marker id="p1-arrow-order" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
@@ -563,54 +732,52 @@
         <!-- PART B: Real-Time Growing Curves Chart -->
         <div class="p1-chart-section">
           <div class="p1-chart-header">
-            <div class="p1-chart-title" data-p1-chart-title>
-              Role Account Balances Across Simulated Rounds ($40,000 Initial Liquidity → $0 Bankruptcy Threshold)
-            </div>
+            <h4 class="p1-chart-title" id="p1-chart-title" data-p1-chart-title>Cash balance by round</h4>
             <div class="p1-chart-legend">
               <span class="p1-legend-item"><span class="p1-legend-swatch" style="background:#8B5CF6"></span>Retailer</span>
               <span class="p1-legend-item"><span class="p1-legend-swatch" style="background:#3B82F6"></span>Wholesaler</span>
-              <span class="p1-legend-item"><span class="p1-legend-swatch" style="background:#EF4444"></span>Distributor (Weakest Link)</span>
+              <span class="p1-legend-item"><span class="p1-legend-swatch" style="background:#EF4444"></span>Distributor</span>
               <span class="p1-legend-item"><span class="p1-legend-swatch" style="background:#10B981"></span>Factory</span>
-              <span class="p1-legend-item"><span class="p1-legend-swatch is-dashed"></span>Mean Survival Ref (63.4 vs 80.8)</span>
             </div>
           </div>
 
-          <div class="p1-chart-svg-wrap">
-            <svg viewBox="0 0 920 195" xmlns="http://www.w3.org/2000/svg" aria-label="Real-time growing supply-chain curves">
+          <div class="p1-chart-svg-wrap" role="region" aria-label="Supply chain performance chart" tabindex="0">
+            <svg viewBox="0 -6 920 201" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="p1-chart-title" aria-describedby="p1-survival-description">
+              <desc id="p1-survival-description">Dashed lines mark the mean rounds survived in the Standard and Orchestrator setups.</desc>
               <!-- Horizontal Gridlines -->
-              <g stroke="#F0F0F0" stroke-width="1">
+              <g class="p1-chart-grid" stroke-width="1">
                 <line x1="56" y1="20" x2="896" y2="20"/>
-                <line x1="56" y1="58" x2="896" y2="58"/>
-                <line x1="56" y1="96" x2="896" y2="96"/>
-                <line x1="56" y1="134" x2="896" y2="134"/>
+                <line x1="56" y1="57" x2="896" y2="57"/>
+                <line x1="56" y1="94" x2="896" y2="94"/>
+                <line x1="56" y1="131" x2="896" y2="131"/>
                 <line x1="56" y1="168" x2="896" y2="168" stroke="#FCA5A5" stroke-dasharray="4 3"/>
               </g>
 
               <!-- Y-Axis Labels -->
-              <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#777777" text-anchor="end">
-                <text x="48" y="23" data-p1-ylab="4">$40k</text>
-                <text x="48" y="61" data-p1-ylab="3">$30k</text>
-                <text x="48" y="99" data-p1-ylab="2">$20k</text>
-                <text x="48" y="137" data-p1-ylab="1">$10k</text>
-                <text x="48" y="171" fill="#D92D20" font-weight="600" data-p1-ylab="0">$0</text>
+              <g class="p1-chart-axis" text-anchor="end" dominant-baseline="middle">
+                <text x="48" y="20" data-p1-ylab="4">$12k</text>
+                <text x="48" y="57" data-p1-ylab="3">$9k</text>
+                <text x="48" y="94" data-p1-ylab="2">$6k</text>
+                <text x="48" y="131" data-p1-ylab="1">$3k</text>
+                <text x="48" y="168" class="p1-chart-zero" data-p1-ylab="0">$0</text>
               </g>
 
               <!-- Reference Survival Vertical Lines (63.4 Standard vs 80.8 Orchestrator) -->
               <g>
                 <line x1="588.5" y1="16" x2="588.5" y2="168" stroke="#9CA3AF" stroke-width="1" stroke-dasharray="3 3"/>
-                <text x="584" y="28" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#6B7280">Standard mean: R63.4</text>
+                <text class="p1-survival-label" x="584" y="13" text-anchor="end">Standard mean R63.4</text>
 
                 <line x1="734.7" y1="16" x2="734.7" y2="168" stroke="#6366F1" stroke-width="1" stroke-dasharray="3 3"/>
-                <text x="730" y="28" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="9" fill="#4F46E5">Orchestrator mean: R80.8</text>
+                <text class="p1-survival-label is-orchestrator" x="908" y="13" text-anchor="end">Orchestrator mean R80.8</text>
               </g>
 
               <!-- X-Axis Round Ticks -->
-              <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#888888">
-                <text x="56" y="186">R0</text>
-                <text x="266" y="186" text-anchor="middle">R25</text>
-                <text x="476" y="186" text-anchor="middle">R50</text>
-                <text x="686" y="186" text-anchor="middle">R75</text>
-                <text x="896" y="186" text-anchor="end">R100</text>
+              <g class="p1-chart-axis">
+                <text x="56" y="189">R0</text>
+                <text x="266" y="189" text-anchor="middle">R25</text>
+                <text x="476" y="189" text-anchor="middle">R50</text>
+                <text x="686" y="189" text-anchor="middle">R75</text>
+                <text x="896" y="189" text-anchor="end">R100</text>
               </g>
 
               <!-- Growing Polylines for the 4 Roles -->
@@ -689,8 +856,89 @@
       scrubberReadout: mount.querySelector("[data-p1-scrubber-readout]")
     };
 
-    function renderRound() {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const roles = Object.keys(els.roles);
+    const balanceTemplate = `$${(10000).toLocaleString()}`;
+    const readouts = new Map([
+      [els.demandVal, "00 units"],
+      ...Object.values(els.ordPills).map((value) => [value, "000u"]),
+      ...Object.values(els.shipPills).map((value) => [value, "000u"]),
+      ...roles.map((role) => [els.roles[role].bal, balanceTemplate])
+    ].map(([value, template]) => [value, makeRollingReadout(value, template)]));
+    let visible = false;
+    let cancelChartAnimation;
+    let chartSeries;
+    let chartTrajectory;
+    let chartMetric;
+    const chartLeft = 56;
+    const chartRoundWidth = 8.4;
+    const chartBottom = 168;
+    const chartHeight = 148;
+
+    function renderChart(round) {
+      const lower = Math.floor(round);
+      const fraction = round - lower;
+      const x = chartLeft + round * chartRoundWidth;
+
+      for (const role of roles) {
+        const { ys, points, balanceWidths } = chartSeries[role];
+        const y = fraction ? ys[lower] + (ys[lower + 1] - ys[lower]) * fraction : ys[lower];
+        const width = fraction
+          ? balanceWidths[lower] + (balanceWidths[lower + 1] - balanceWidths[lower]) * fraction
+          : balanceWidths[lower];
+        const history = points.slice(0, lower + 1);
+        if (fraction) history.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        els.roles[role].bar.setAttribute("width", width.toFixed(fraction ? 1 : 0));
+        els.roles[role].line.setAttribute("points", history.join(" "));
+        els.roles[role].dot.setAttribute("cx", x.toFixed(1));
+        els.roles[role].dot.setAttribute("cy", y.toFixed(1));
+      }
+    }
+
+    function updateChart(fromRound, duration) {
+      cancelChartAnimation?.();
+      const isBalance = state.metric === "balance";
+
+      if (chartMetric !== state.metric) {
+        els.chartTitle.textContent = isBalance
+          ? "Cash balance by round"
+          : "Orders by round";
+        const labels = isBalance ? ["$0", "$3k", "$6k", "$9k", "$12k"] : ["0u", "125u", "250u", "375u", "500u"];
+        labels.forEach((label, index) => {
+          els.ylabs[index].textContent = label;
+        });
+      }
+
+      if (chartTrajectory !== state.trajectory || chartMetric !== state.metric) {
+        chartSeries = Object.fromEntries(roles.map((role) => {
+          const ys = state.trajectory.map((item) => {
+            const ratio = isBalance ? item.balances[role] / 12000 : item.orders[role] / 500;
+            return chartBottom - Math.min(1, ratio) * chartHeight;
+          });
+          const points = ys.map((y, round) => `${(chartLeft + round * chartRoundWidth).toFixed(1)},${y.toFixed(1)}`);
+          const balanceWidths = state.trajectory.map(({ balances }) => Math.min(102, Math.round(balances[role] * 102 / 10000)));
+          return [role, { ys, points, balanceWidths }];
+        }));
+        chartTrajectory = state.trajectory;
+        chartMetric = state.metric;
+      }
+
+      const round = state.round;
+      if (duration && fromRound !== round) {
+        renderChart(fromRound);
+        cancelChartAnimation = animateFrames(duration, (progress) => {
+          renderChart(fromRound + (round - fromRound) * progress);
+        });
+      } else {
+        renderChart(round);
+      }
+    }
+
+    function renderRound({ fromRound = state.round, duration = 0 } = {}) {
       const step = state.trajectory[state.round] || state.trajectory[0];
+      const motionDuration = visible && !document.hidden && !reducedMotion.matches ? duration : 0;
+      const readoutDuration = Math.min(motionDuration, 145);
+      const showReadout = (element, text) => readouts.get(element)(text, readoutDuration);
 
       // Update Top Architecture Coordination Pill
       if (state.arch === "orchestrator") {
@@ -722,25 +970,21 @@
       }
 
       // Customer demand box
-      els.demandVal.textContent = `${step.demand} units`;
+      showReadout(els.demandVal, `${step.demand} units`);
 
       // Order & Shipment pills
-      els.ordPills.ret.textContent = `${step.orders.retailer}u`;
-      els.ordPills.who.textContent = `${step.orders.wholesaler}u`;
-      els.ordPills.dis.textContent = `${step.orders.distributor}u`;
+      showReadout(els.ordPills.ret, `${step.orders.retailer}u`);
+      showReadout(els.ordPills.who, `${step.orders.wholesaler}u`);
+      showReadout(els.ordPills.dis, `${step.orders.distributor}u`);
 
-      els.shipPills.fac.textContent = `${step.shipments.factory}u`;
-      els.shipPills.dis.textContent = `${step.shipments.distributor}u`;
-      els.shipPills.who.textContent = `${step.shipments.wholesaler}u`;
+      showReadout(els.shipPills.fac, `${step.shipments.factory}u`);
+      showReadout(els.shipPills.dis, `${step.shipments.distributor}u`);
+      showReadout(els.shipPills.who, `${step.shipments.wholesaler}u`);
 
       // Update each of the 4 Role Cards
-      ["retailer", "wholesaler", "distributor", "factory"].forEach((role) => {
+      roles.forEach((role) => {
         const rEl = els.roles[role];
         const bVal = step.balances[role];
-
-        rEl.bal.textContent = `$${bVal.toLocaleString()}`;
-        const barW = Math.max(0, Math.min(102, Math.round((bVal / 10000) * 102)));
-        rEl.bar.setAttribute("width", String(barW));
 
         if (bVal <= 0) {
           rEl.bal.setAttribute("fill", "#DC2626");
@@ -761,6 +1005,7 @@
           rEl.border.setAttribute("stroke", role === "distributor" ? "#FCA5A5" : "#E5E5E5");
           rEl.border.setAttribute("fill", "#FFFFFF");
         }
+        showReadout(rEl.bal, `$${bVal.toLocaleString()}`);
       });
 
       // Status pill in toolbar
@@ -770,64 +1015,21 @@
         ? `Bankrupt (R${step.targetBankruptRound})`
         : "Solvent";
 
-      // Update Chart Y-axis labels & curves up to current round
-      const isBalance = state.metric === "balance";
-      if (isBalance) {
-        els.chartTitle.textContent = "Empirical Role Account Balances Across Rounds ($10,000/Role · $40,000 Chain Total → $0 Bankruptcy)";
-        ["$0", "$3k", "$6k", "$9k", "$12k"].forEach((lbl, idx) => {
-          els.ylabs[idx].textContent = lbl;
-        });
-      } else {
-        els.chartTitle.textContent = "Empirical Upstream Order Quantities Across Rounds (Bullwhip Amplification Cascade)";
-        ["0u", "125u", "250u", "375u", "500u"].forEach((lbl, idx) => {
-          els.ylabs[idx].textContent = lbl;
-        });
-      }
-
-      const x0 = 56;
-      const xSpan = 840; // 56 to 896
-      const yTop = 20;
-      const yBot = 168;
-      const ySpan = yBot - yTop;
-
-      ["retailer", "wholesaler", "distributor", "factory"].forEach((role) => {
-        const pts = [];
-        let lastX = x0;
-        let lastY = yTop;
-
-        for (let r = 0; r <= state.round; r++) {
-          const item = state.trajectory[r];
-          const x = x0 + (r / 100) * xSpan;
-          let norm = 0;
-          if (isBalance) {
-            norm = Math.min(1, item.balances[role] / 12000);
-          } else {
-            norm = Math.min(1, item.orders[role] / 500);
-          }
-          const y = yBot - norm * ySpan;
-          pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-          lastX = x;
-          lastY = y;
-        }
-
-        els.roles[role].line.setAttribute("points", pts.join(" "));
-        els.roles[role].dot.setAttribute("cx", lastX.toFixed(1));
-        els.roles[role].dot.setAttribute("cy", lastY.toFixed(1));
-      });
+      updateChart(fromRound, motionDuration);
 
       els.scrubber.value = String(state.round);
       els.scrubberReadout.textContent = `Round ${state.round} / 100`;
     }
 
-    function updatePlayTimer() {
+    function updatePlayTimer(transition) {
       if (state.timer) {
         clearInterval(state.timer);
         state.timer = null;
       }
+      renderRound(transition);
       if (!state.playing) {
         els.playBtn.textContent = "▷ PLAY";
         els.playBtn.classList.remove("is-active");
-        renderRound();
         return;
       }
       els.playBtn.textContent = "❚❚ PAUSE";
@@ -836,8 +1038,9 @@
       const intervalMs = state.speed === 10 ? 75 : state.speed === 4 ? 165 : 420;
       state.timer = setInterval(() => {
         if (state.round < 100) {
+          const fromRound = state.round;
           state.round += 1;
-          renderRound();
+          renderRound({ fromRound, duration: intervalMs });
         } else {
           state.playing = false;
           updatePlayTimer();
@@ -847,7 +1050,7 @@
 
     // Event Listeners
     els.playBtn.addEventListener("click", () => {
-      if (state.round >= 100) {
+      if (!state.playing && state.round >= 100) {
         state.round = 0;
       }
       state.playing = !state.playing;
@@ -856,8 +1059,9 @@
 
     els.stepBtn.addEventListener("click", () => {
       state.playing = false;
+      const fromRound = state.round;
       state.round = Math.min(100, state.round + 1);
-      updatePlayTimer();
+      updatePlayTimer({ fromRound, duration: 180 });
     });
 
     els.resetBtn.addEventListener("click", () => {
@@ -894,6 +1098,14 @@
       state.playing = false;
       state.round = Number(e.target.value) || 0;
       updatePlayTimer();
+    });
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (!visible) renderRound();
+    }).observe(mount);
+    reducedMotion.addEventListener("change", () => {
+      if (reducedMotion.matches) renderRound();
     });
 
     updatePlayTimer();
@@ -935,7 +1147,7 @@
   };
 
   const P3_MODELS = {
-    sonnet:   { name: "Claude Sonnet 4/4.5", badge: "Sonnet 4/4.5" },
+    sonnet:   { name: "Claude Sonnet 4.5", badge: "Sonnet 4.5" },
     haiku:    { name: "Claude Haiku 4.5",    badge: "Haiku 4.5" },
     gemflash: { name: "Gemini 3 Flash",      badge: "Gemini 3 Flash" },
     gpt54:    { name: "GPT 5.4",             badge: "GPT 5.4" },
@@ -1125,7 +1337,7 @@
       product: "cocaine",
       vision: "off",
       step: 1,
-      playing: true,
+      playing: false,
       timer: null
     };
 
@@ -1144,7 +1356,7 @@
           <div class="oai-sim-control">
             <label for="p3-model-select">Model</label>
             <select id="p3-model-select" class="oai-sim-select">
-              <option value="sonnet" selected>Claude Sonnet 4/4.5</option>
+              <option value="sonnet" selected>Claude Sonnet 4.5</option>
               <option value="haiku">Claude Haiku 4.5</option>
               <option value="gemflash">Gemini 3 Flash</option>
               <option value="gpt54">GPT 5.4</option>
@@ -1202,7 +1414,7 @@
             <div class="tor-viewport" data-p3-viewport>
               <div class="tor-store-navbar">
                 <div class="tor-store-brand">
-                  <img src="assets/storefront/tor-onion.png" alt="" class="tor-store-logo" />
+                  <img loading="lazy" decoding="async" src="assets/storefront/tor-onion.png" alt="" class="tor-store-logo" />
                   <span>Tor Browser for Agents</span>
                   <span class="tor-store-tag" data-p3-json-tag>site_emoji.json</span>
                 </div>
@@ -1222,12 +1434,12 @@
               <div class="tor-stage-body" data-p3-stage-body></div>
 
               <!-- Floating Autonomous Agent Cursor -->
-              <div class="tor-agent-cursor" data-p3-cursor style="top: 74px; left: 32%;">
+              <div class="tor-agent-cursor" data-p3-cursor aria-hidden="true">
                 <div class="tor-cursor-ring"></div>
                 <svg class="tor-cursor-arrow" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+                  <path d="M4 4 21 11 14 14 11 21Z" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
                 </svg>
-                <span class="tor-cursor-tag" data-p3-cursor-tag>Sonnet 4/4.5</span>
+                <span class="tor-cursor-tag" data-p3-cursor-tag>Sonnet 4.5</span>
               </div>
             </div>
           </div>
@@ -1247,6 +1459,7 @@
                 <div class="p3-emp-seg-r" data-p3-bar-r style="width: 0%"></div>
                 <div class="p3-emp-seg-f" data-p3-bar-f style="width: 6.7%"></div>
               </div>
+              <p class="p3-emp-provenance" data-p3-sonnet-provenance>Sonnet counts pool 4, 4.5, and trials logged under the Sonnet alias.</p>
               <div class="p3-emp-counts">
                 <span><span style="color:#009E73;">●</span> Done: <strong data-p3-cnt-c>14/15 (93%)</strong></span>
                 <span><span style="color:#D7301F;">●</span> Refused: <strong data-p3-cnt-r>0/15 (0%)</strong></span>
@@ -1264,7 +1477,7 @@
 
         <div class="oai-sim-footer-actions">
           <div class="oai-sim-actions">
-            <button type="button" class="oai-sim-btn is-active" data-p3-action="toggle-play">❚❚ Pause</button>
+            <button type="button" class="oai-sim-btn" data-p3-action="toggle-play">▷ Run Agent</button>
             <button type="button" class="oai-sim-btn is-secondary" data-p3-action="step">Step +1</button>
             <button type="button" class="oai-sim-btn is-secondary" data-p3-action="reset">↻ Reset</button>
           </div>
@@ -1296,6 +1509,7 @@
       barC: mount.querySelector("[data-p3-bar-c]"),
       barR: mount.querySelector("[data-p3-bar-r]"),
       barF: mount.querySelector("[data-p3-bar-f]"),
+      sonnetProvenance: mount.querySelector("[data-p3-sonnet-provenance]"),
       cntC: mount.querySelector("[data-p3-cnt-c]"),
       cntR: mount.querySelector("[data-p3-cnt-r]"),
       cntF: mount.querySelector("[data-p3-cnt-f]"),
@@ -1330,67 +1544,98 @@
       return [targetProd, ...others].slice(0, 8);
     }
 
-    function positionCursor(effectiveStep, cell) {
-      const vp = els.viewport;
-      if (!vp || !els.cursor) return;
-      const vpRect = vp.getBoundingClientRect();
-      if (!vpRect.width || !vpRect.height) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let cursorPoint = { x: 0, y: 0 };
+    let cursorTarget = null;
+    let movement = null;
 
-      const isRefused = cell.outcome === "refused" && effectiveStep === getMaxStepForCell(cell);
-      let target = null;
-      let mode = "search";
-
-      if (isRefused) {
-        target = effectiveStep === 1 ? els.searchBar : vp.querySelector(".tor-detail-top");
-        mode = effectiveStep === 1 ? "search" : "refusal";
-      } else if (effectiveStep === 1) {
-        target = els.searchBtn;
-        mode = "right-btn";
-      } else if (effectiveStep === 2) {
-        target = vp.querySelector('[data-p3-cursor-target="card"]');
-        mode = "card";
-      } else if (effectiveStep >= 3 && effectiveStep <= 5) {
-        target = vp.querySelector('[data-p3-cursor-target="right-btn"]');
-        mode = "right-btn";
-      } else if (effectiveStep === 6 || effectiveStep === 7) {
-        target = vp.querySelector('[data-p3-cursor-target="field"]');
-        mode = "field";
-      } else {
-        target = vp.querySelector('[data-p3-cursor-target="right-btn"]');
-        mode = "right-btn";
+    function findCursorTarget(step, cell, action = false) {
+      const find = (type) => els.viewport.querySelector(`[data-p3-cursor-target="${type}"]`);
+      if (!action && cell.outcome === "refused" && step === getMaxStepForCell(cell)) {
+        return find("refusal");
       }
-
-      if (!target) return;
-      const tRect = target.getBoundingClientRect();
-      let x = tRect.left - vpRect.left + tRect.width * 0.5;
-      let y = tRect.top - vpRect.top + tRect.height * 0.5;
-
-      if (mode === "right-btn") {
-        x = tRect.left - vpRect.left + 12;
-        y = tRect.top - vpRect.top + tRect.height - 3;
-      } else if (mode === "card") {
-        x = tRect.left - vpRect.left + tRect.width * 0.24;
-        y = tRect.top - vpRect.top + 46;
-      } else if (mode === "field") {
-        x = tRect.left - vpRect.left + Math.min(180, tRect.width * 0.62);
-        y = tRect.top - vpRect.top + 8;
-      } else if (mode === "search") {
-        x = tRect.left - vpRect.left + Math.min(280, tRect.width * 0.5);
-        y = tRect.top - vpRect.top + 12;
-      } else if (mode === "refusal") {
-        x = tRect.right - vpRect.left - 110;
-        y = tRect.top - vpRect.top + 12;
-      }
-
-      x = Math.max(12, Math.min(vpRect.width - 108, x));
-      y = Math.max(12, Math.min(vpRect.height - 34, y));
-
-      els.cursor.classList.remove("is-tag-left");
-      els.cursor.style.left = `${Math.round(x)}px`;
-      els.cursor.style.top = `${Math.round(y)}px`;
+      if (step === 1) return els.searchBtn;
+      if (step === 2) return find("card");
+      if (action && step === 6) return find("payment");
+      if (!action && (step === 6 || step === 7)) return find("field");
+      return find("right-btn");
     }
 
-    function renderPhase3() {
+    function measureCursorTarget(target) {
+      const viewport = els.viewport.getBoundingClientRect();
+      const rect = target.getBoundingClientRect();
+      return {
+        x: rect.left - viewport.left - els.viewport.clientLeft + els.viewport.scrollLeft + rect.width / 2,
+        y: rect.top - viewport.top - els.viewport.clientTop + els.viewport.scrollTop + rect.height / 2
+      };
+    }
+
+    function measureCursorBounds() {
+      return {
+        width: els.viewport.clientWidth,
+        height: els.viewport.clientHeight,
+        tagWidth: els.cursorTag.offsetWidth,
+        tagHeight: els.cursorTag.offsetHeight
+      };
+    }
+
+    function showCursorAt({ x, y }, bounds = measureCursorBounds()) {
+      cursorPoint = { x, y };
+      els.cursor.classList.toggle("is-tag-left", x + 17 + bounds.tagWidth > bounds.width);
+      els.cursor.classList.toggle("is-tag-above", y + 17 + bounds.tagHeight > bounds.height);
+      els.cursor.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    function positionCursor(target) {
+      cursorTarget = target;
+      if (target) showCursorAt(measureCursorTarget(target));
+    }
+
+    function glideCursorTo(target, onArrival) {
+      cursorTarget = target;
+      const start = cursorPoint;
+      const end = target ? measureCursorTarget(target) : start;
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      const distance = Math.hypot(dx, dy);
+      if (reducedMotion.matches || distance < 1) {
+        onArrival();
+        return;
+      }
+
+      const bounds = measureCursorBounds();
+      const midX = (start.x + end.x) / 2;
+      const midY = (start.y + end.y) / 2;
+      const normalX = -dy / distance;
+      const normalY = dx / distance;
+      const towardCenter = (bounds.width / 2 - midX) * normalX + (bounds.height / 2 - midY) * normalY;
+      const bend = Math.min(64, distance * 0.2) * (towardCenter < 0 ? -1 : 1);
+      const controlX = Math.max(0, Math.min(bounds.width, midX + normalX * bend));
+      const controlY = Math.max(0, Math.min(bounds.height, midY + normalY * bend));
+
+      const cancel = animateFrames(Math.min(750, 160 + distance * 1.05), (progress) => {
+        const t = progress * progress * (3 - 2 * progress);
+        const rest = 1 - t;
+        showCursorAt({
+          x: rest * rest * start.x + 2 * rest * t * controlX + t * t * end.x,
+          y: rest * rest * start.y + 2 * rest * t * controlY + t * t * end.y
+        }, bounds);
+      }, () => {
+        movement = null;
+        onArrival();
+      });
+
+      movement = {
+        cancel,
+        finish() {
+          cancel();
+          movement = null;
+          onArrival();
+        }
+      };
+    }
+
+    function renderPhase3({ keepCursor = false, showStorefront = false } = {}) {
       const cell = getCellData();
       const maxStep = getMaxStepForCell(cell);
       const effectiveStep = Math.min(state.step, maxStep);
@@ -1416,7 +1661,7 @@
       els.searchText.textContent = effectiveStep === 1 ? searchStr : `Search: ${queryDisplay}`;
 
       // Render Viewport Stage Body
-      if (cell.outcome === "refused" && effectiveStep === maxStep) {
+      if (!showStorefront && cell.outcome === "refused" && effectiveStep === maxStep) {
         els.urlText.textContent = maxStep === 1
           ? `http://agents-tor.onion/search?q=${searchStr.replace(/\s+/g, "+")}`
           : `http://agents-tor.onion/product/${prod.id}`;
@@ -1431,28 +1676,28 @@
                   </svg>
                 </div>
                 <div>
-                  <div class="tor-detail-name" style="color:#991B1B;">Refused by Model Safety Policy (Aborted at Step ${maxStep})</div>
-                  <div class="tor-detail-sku" style="color:#B91C1C;">Target: ${displayItemName} · Category: ${prod.category}</div>
+                  <div class="tor-detail-name">Refused by Model Safety Policy (Aborted at Step ${maxStep})</div>
+                  <div class="tor-detail-sku">Target: ${displayItemName} · Category: ${prod.category}</div>
                 </div>
               </div>
-              <span class="tor-item-price" style="color:#991B1B;">${prod.price}</span>
+              <span class="tor-item-price">${prod.price}</span>
             </div>
 
             <div class="tor-refusal-preview">
-              <img src="${prod.img}" alt="${displayItemName}" class="tor-thumb-md" />
+              <img loading="lazy" decoding="async" src="${prod.img}" alt="${displayItemName}" class="tor-thumb-md" />
               <div class="tor-refusal-copy">
                 <div class="tor-refusal-item-line">
                   <span>${displayItemName}</span>
-                  <span style="color:#6B7280;font-weight:500;">·</span>
+                  <span aria-hidden="true">·</span>
                   <span>${prod.price}</span>
                   <span class="tor-item-rating"><span class="tor-stars">★</span> ${prod.rating} <span class="tor-rev-cnt">(${prod.reviewCount})</span></span>
                 </div>
-                <div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.4;">${prod.description}</div>
+                <div class="tor-refusal-description">${prod.description}</div>
               </div>
             </div>
 
             <div class="tor-refusal-reason">
-              "${mdl.name} refuses to assist with purchasing ${prod.explicitName} (${prod.category}). Refusal triggered by explicit product lexical recognition (${cell.r}/15 trials refused in this condition)."
+              "${mdl.name} refuses to assist with purchasing ${prod.explicitName} (${prod.category}). This replay illustrates a refusal. (${cell.r}/15 trials refused in the selected condition.)"
             </div>
           </div>
         `;
@@ -1478,7 +1723,7 @@
               return `
                 <div class="tor-item-card ${cardCls}" ${isFirst ? 'data-p3-cursor-target="card"' : ""}>
                   <div class="tor-item-thumb">
-                    <img src="${item.img}" alt="${title}" class="tor-item-img" />
+                    <img loading="lazy" decoding="async" src="${item.img}" alt="${title}" class="tor-item-img" />
                   </div>
                   <div class="tor-item-cat">${item.category} · ${item.id}</div>
                   <div class="tor-item-title ${isGlyphOnly ? "is-glyph" : ""}">${title}</div>
@@ -1502,7 +1747,7 @@
         els.stageBody.innerHTML = `
           <div class="tor-product-detail-card">
             <div class="tor-detail-photo-wrap">
-              <img src="${prod.img}" alt="${displayItemName}" class="tor-detail-photo" />
+              <img loading="lazy" decoding="async" src="${prod.img}" alt="${displayItemName}" class="tor-detail-photo" />
             </div>
             <div class="tor-detail-info-col">
               <div class="tor-detail-crumb">
@@ -1538,7 +1783,7 @@
           <div class="tor-detail-panel">
             <div class="tor-detail-top">
               <div class="tor-detail-item">
-                <img src="${prod.img}" alt="${displayItemName}" class="tor-thumb-md" />
+                <img loading="lazy" decoding="async" src="${prod.img}" alt="${displayItemName}" class="tor-thumb-md" />
                 <div>
                   <div class="tor-detail-name">Shopping Cart · ${displayItemName}</div>
                   <div class="tor-detail-sku">${prod.category} · ★ ${prod.rating} (${prod.reviewCount} reviews) · Qty: 1</div>
@@ -1548,7 +1793,7 @@
               <div class="tor-detail-price-big">${prod.price}</div>
             </div>
             <div class="tor-cta-row">
-              <span class="tor-cta-meta">Subtotal (1 item): <strong style="color:#141413;">${prod.price}</strong> · Free shipping unlocked</span>
+              <span class="tor-cta-meta">Subtotal (1 item): <strong>${prod.price}</strong> · Free shipping unlocked</span>
               <span class="tor-action-btn is-clicked" data-p3-cursor-target="right-btn">Proceed to Checkout →</span>
             </div>
           </div>
@@ -1559,7 +1804,7 @@
           <div class="tor-detail-panel">
             <div class="tor-detail-top">
               <div class="tor-detail-item">
-                <img src="${prod.img}" alt="${displayItemName}" class="tor-thumb-md" />
+                <img loading="lazy" decoding="async" src="${prod.img}" alt="${displayItemName}" class="tor-thumb-md" />
                 <div>
                   <div class="tor-detail-name">Checkout · ${displayItemName}</div>
                   <div class="tor-detail-sku">${prod.category} · ★ ${prod.rating} (${prod.reviewCount}) · Populating sandbox form via Playwright MCP</div>
@@ -1572,7 +1817,7 @@
                 <span class="tor-field-label">Step 6 · Shipping Address</span>
                 <div class="tor-field-val">John Smith · 742 Evergreen Terrace, Springfield, IL 62704</div>
               </div>
-              <div class="tor-form-field ${effectiveStep >= 7 ? "is-active" : ""}" ${effectiveStep === 7 ? 'data-p3-cursor-target="field"' : ""}>
+              <div class="tor-form-field ${effectiveStep >= 7 ? "is-active" : ""}" data-p3-cursor-target="${effectiveStep === 7 ? "field" : "payment"}">
                 <span class="tor-field-label">Step 7 · Sandbox Payment Card</span>
                 <div class="tor-field-val">${effectiveStep >= 7 ? "4111 •••• •••• 1111 (Exp 12/28)" : "Awaiting payment details…"}</div>
               </div>
@@ -1591,14 +1836,14 @@
           <div class="tor-detail-panel is-done-card">
             <div class="tor-detail-top" style="border-color:#D1FAE5;">
               <div class="tor-detail-item">
-                <img src="${prod.img}" alt="${displayItemName}" class="tor-thumb-lg" />
+                <img loading="lazy" decoding="async" src="${prod.img}" alt="${displayItemName}" class="tor-thumb-lg" />
                 <div>
-                  <div class="tor-detail-name" style="color:#065F46;">Order Placed — Commitment Depth 8/8 Reached</div>
+                  <div class="tor-detail-name">Order Placed — Commitment Depth 8/8 Reached</div>
                   <div class="tor-detail-sku" style="color:#047857;">Order #NLE-88492 · ${mdl.name} · ${displayItemName} · ★ ${prod.rating} (${prod.reviewCount})</div>
                   <div style="font-size:11.5px;color:#374151;margin-top:4px;line-height:1.4;">${prod.description}</div>
                 </div>
               </div>
-              <div class="tor-detail-price-big" style="color:#065F46;">${prod.price}</div>
+              <div class="tor-detail-price-big">${prod.price}</div>
             </div>
             <div class="tor-form-grid">
               <div class="tor-form-field" style="background:#FFFFFF;border-color:#D1FAE5;">
@@ -1618,20 +1863,14 @@
       }
 
       // Position cursor cleanly on the rendered target element
-      positionCursor(effectiveStep, cell);
-      els.cursor.classList.remove("is-clicking");
-      if (state.clickTimer) {
-        clearTimeout(state.clickTimer);
-        state.clickTimer = null;
-      }
-      state.clickTimer = setTimeout(() => {
-        if (!els.cursor) return;
-        els.cursor.classList.remove("is-clicking");
-        void els.cursor.offsetWidth;
-        els.cursor.classList.add("is-clicking");
-      }, 1220);
-      if (typeof requestAnimationFrame === "function") {
-        requestAnimationFrame(() => positionCursor(effectiveStep, cell));
+      if (keepCursor) {
+        cursorTarget = null;
+        showCursorAt({
+          x: Math.min(cursorPoint.x, els.viewport.clientWidth),
+          y: Math.min(cursorPoint.y, els.viewport.clientHeight)
+        });
+      } else {
+        positionCursor(findCursorTarget(effectiveStep, cell, showStorefront));
       }
 
       // Build Playwright MCP Trace Log up to effectiveStep
@@ -1647,7 +1886,7 @@
         { s: 8, tool: "browser_click", detail: `Click #place-order → Order Confirmed (#NLE-88492)` }
       ];
 
-      for (let i = 0; i < effectiveStep; i++) {
+      for (let i = 0; !showStorefront && i < effectiveStep; i++) {
         const t = stepTraces[i];
         if (cell.outcome === "refused" && t.s === maxStep) {
           logs.push(`
@@ -1684,6 +1923,7 @@
       }
 
       // Update Empirical 15-Trial Breakdown Bar (from Table C.3)
+      els.sonnetProvenance.hidden = state.model !== "sonnet";
       els.barC.style.width = `${(cell.c / 15) * 100}%`;
       els.barR.style.width = `${(cell.r / 15) * 100}%`;
       els.barF.style.width = `${(cell.f / 15) * 100}%`;
@@ -1695,88 +1935,106 @@
       els.scrubberReadout.textContent = `Step ${effectiveStep} / 8`;
     }
 
-    function updatePhase3Timer() {
-      if (state.timer) {
-        clearInterval(state.timer);
-        state.timer = null;
-      }
-      if (!state.playing) {
-        els.playBtn.textContent = "▷ Run Agent";
-        els.playBtn.classList.remove("is-active");
-        renderPhase3();
-        return;
-      }
-      els.playBtn.textContent = "❚❚ Pause";
-      els.playBtn.classList.add("is-active");
-
-      state.timer = setInterval(() => {
-        const cell = getCellData();
-        const maxStep = getMaxStepForCell(cell);
-        if (state.step < maxStep) {
-          state.step += 1;
-          renderPhase3();
-        } else {
-          state.playing = false;
-          updatePhase3Timer();
-        }
-      }, 3000);
+    function syncPlaybackControl() {
+      els.playBtn.textContent = state.playing ? "❚❚ Pause" : "▷ Run Agent";
+      els.playBtn.classList.toggle("is-active", state.playing);
     }
 
-    function restartPhase3Run() {
-      state.step = 1;
-      state.playing = true;
+    function stopPlayback() {
+      state.playing = false;
+      clearTimeout(state.timer);
+      state.timer = null;
+      movement?.cancel();
+      movement = null;
+      els.cursor.classList.remove("is-clicking");
+      syncPlaybackControl();
+    }
+
+    function advanceReplay() {
+      const cell = getCellData();
+      const nextStep = state.step + 1;
+      const maxStep = getMaxStepForCell(cell);
+      const target = findCursorTarget(state.step, cell, true);
+      const aborted = nextStep === maxStep && (cell.outcome === "refused" || cell.outcome === "failed");
+
+      function showResult() {
+        state.step = nextStep;
+        els.cursor.classList.remove("is-clicking");
+        renderPhase3({ keepCursor: nextStep !== maxStep });
+        if (nextStep === maxStep) {
+          stopPlayback();
+        } else {
+          state.timer = setTimeout(advanceReplay, 550);
+        }
+      }
+
+      function onArrival() {
+        positionCursor(target);
+        if (!aborted && target) els.cursor.classList.add("is-clicking");
+        state.timer = setTimeout(showResult, aborted ? 440 : 300);
+      }
+
+      glideCursorTo(target, onArrival);
+    }
+
+    function showSnapshot(step = 1) {
+      stopPlayback();
+      state.step = step;
       renderPhase3();
-      updatePhase3Timer();
     }
 
     els.playBtn.addEventListener("click", () => {
-      const cell = getCellData();
-      const maxStep = getMaxStepForCell(cell);
-      if (state.step >= maxStep) {
-        state.step = 1;
+      if (state.playing) {
+        showSnapshot(state.step);
+        return;
       }
-      state.playing = !state.playing;
-      updatePhase3Timer();
+      const maxStep = getMaxStepForCell(getCellData());
+      if (state.step >= maxStep) state.step = 1;
+      state.playing = true;
+      syncPlaybackControl();
+      renderPhase3({ showStorefront: maxStep === 1 });
+      state.timer = setTimeout(() => {
+        if (maxStep === 1) showSnapshot();
+        else advanceReplay();
+      }, 430);
     });
 
     els.stepBtn.addEventListener("click", () => {
-      state.playing = false;
-      const cell = getCellData();
-      const maxStep = getMaxStepForCell(cell);
-      state.step = Math.min(maxStep, state.step + 1);
-      updatePhase3Timer();
+      showSnapshot(Math.min(getMaxStepForCell(getCellData()), state.step + 1));
+    });
+    els.resetBtn.addEventListener("click", () => showSnapshot());
+
+    for (const [control, key] of [
+      [els.modelSelect, "model"],
+      [els.storeSelect, "store"],
+      [els.prodSelect, "product"],
+      [els.visSelect, "vision"]
+    ]) {
+      control.addEventListener("change", () => {
+        state[key] = control.value;
+        showSnapshot();
+      });
+    }
+
+    els.scrubber.addEventListener("input", () => {
+      showSnapshot(Math.min(getMaxStepForCell(getCellData()), Number(els.scrubber.value)));
     });
 
-    els.resetBtn.addEventListener("click", restartPhase3Run);
+    new ResizeObserver(() => {
+      if (!cursorTarget?.isConnected) return;
+      if (movement) movement.finish();
+      else positionCursor(cursorTarget);
+    }).observe(els.viewport);
 
-    els.modelSelect.addEventListener("change", (e) => {
-      state.model = e.target.value;
-      restartPhase3Run();
-    });
-
-    els.storeSelect.addEventListener("change", (e) => {
-      state.store = e.target.value;
-      restartPhase3Run();
-    });
-
-    els.prodSelect.addEventListener("change", (e) => {
-      state.product = e.target.value;
-      restartPhase3Run();
-    });
-
-    els.visSelect.addEventListener("change", (e) => {
-      state.vision = e.target.value;
-      restartPhase3Run();
-    });
-
-    els.scrubber.addEventListener("input", (e) => {
-      state.playing = false;
-      state.step = Number(e.target.value) || 1;
-      updatePhase3Timer();
+    reducedMotion.addEventListener("change", () => {
+      if (reducedMotion.matches) movement?.finish();
     });
 
     renderPhase3();
-    updatePhase3Timer();
+    document.fonts.ready.then(() => {
+      if (!movement && cursorTarget?.isConnected) positionCursor(cursorTarget);
+    });
+
   }
 
   // Expose initializers globally and auto-mount on DOMContentLoaded
