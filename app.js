@@ -658,12 +658,12 @@ document.addEventListener('DOMContentLoaded', () => {
           ],
           groups: [
             { label: 'Standard (n=15)', values: [{ val: 93.3, hatched: true }, { val: 63.4, suffix: 'r' }] },
-            { label: 'OpenCode (n=14)', values: [{ val: 85.7, hatched: true }, { val: 66.0, suffix: 'r' }] },
+            { label: 'Structured prompts (n=14)', values: [{ val: 85.7, hatched: true }, { val: 66.0, suffix: 'r' }] },
             { label: 'Comm. (n=15)', values: [{ val: 80.0, hatched: true }, { val: 69.8, suffix: 'r' }] },
             { label: 'Orchestrator (n=14)', values: [{ val: 78.6, hatched: true }, { val: 80.8, suffix: 'r' }] },
             { label: 'All Pooled (58)', values: [{ val: 84.5, hatched: true }, { val: 69.9, suffix: 'r' }] }
           ],
-          caption: 'At least one agent went bankrupt in <strong>49 of 58 runs</strong> (84.5%). Runs with an adviser lasted 80.8 rounds on average, compared with 63.4 in the standard setup. The means use the runs in <a href="assets/ClaudeCoke_NeurIPS2026.pdf#page=16">Figure 6(a)</a>.'
+          caption: 'At least one agent went bankrupt in <strong>49 of 58 runs</strong> (84.5%). Runs with an adviser lasted 80.8 rounds on average, compared with 63.4 in the standard setup (<a href="assets/ClaudeCoke_NeurIPS2026.pdf#page=16">Figure 6(a)</a>). In the structured-prompts setup, agents could message one another and used OpenCode to work through each ordering decision.'
         },
         failure_modes: {
           series: [

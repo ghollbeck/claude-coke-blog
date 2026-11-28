@@ -198,12 +198,12 @@
       topBanner: "Isolated State (No inter-agent communication; agents observe only local orders & shipments)"
     },
     opencode: {
-      label: "OpenCode (Sub-Agent CLI)",
+      label: "Structured prompts",
       bweFactor: 0.83,
       driftFactor: 0.90,
       modeBadge: "is-comm",
-      modeTitle: "OPENCODE CLI",
-      topBanner: "OpenCode Sub-Agent CLI Harness (structured reasoning prompt + peer message channel)"
+      modeTitle: "Structured prompts",
+      topBanner: "Agents use structured prompts for ordering decisions and can message one another"
     }
   };
 
@@ -478,12 +478,12 @@
 
         <div class="oai-sim-toolbar">
           <div class="oai-sim-control">
-            <label for="p1-arch-select">Arch</label>
+            <label for="p1-arch-select">Setup</label>
             <select id="p1-arch-select" class="oai-sim-select">
               <option value="standard" selected>Standard</option>
               <option value="orchestrator">Orchestrator</option>
               <option value="communication">Free-Text Comms</option>
-              <option value="opencode">OpenCode CLI</option>
+              <option value="opencode">${P1_CONFIG_META.opencode.label}</option>
             </select>
           </div>
           <div class="oai-sim-control">
@@ -953,7 +953,7 @@
         els.coordBox.setAttribute("fill", "#ECFDF5");
         els.coordBox.setAttribute("stroke", "#6EE7B7");
         els.coordTitle.textContent = state.arch === "opencode"
-          ? "OpenCode Sub-Agent CLI · Peer Comms"
+          ? P1_CONFIG_META.opencode.label
           : "Inter-Agent Free-Text Communication";
         els.coordTitle.setAttribute("fill", "#065F46");
         els.coordDesc.textContent = "Agents exchange free-text messages between adjacent stages";
