@@ -348,6 +348,7 @@
 .p1-chart-section {
   padding-top: 14px;
   border-top: 1px solid #EFEFEF;
+  container-type: inline-size;
 }
 
 .p1-chart-header {
@@ -395,7 +396,7 @@
 .p1-chart-axis,
 .p1-survival-label {
   fill: var(--ink-secondary);
-  font-size: 16px;
+  font-size: 12px;
 }
 
 .p1-chart-axis {
@@ -420,19 +421,42 @@
   fill: #4F46E5;
 }
 
+.p1-survival-leader {
+  display: none;
+}
+
 [data-theme="dark"] .p1-survival-label.is-orchestrator {
   fill: #A5B4FC;
 }
 
 .p1-chart-svg-wrap {
   width: 100%;
+  padding: 24px clamp(10px, 2.6%, 24px) 24px clamp(38px, 6.1%, 56px);
   overflow: hidden;
 }
 
-.p1-chart-svg-wrap svg {
+.p1-chart-svg-wrap > svg {
   width: 100%;
   height: auto;
+  min-height: 106px;
+  aspect-ratio: 840 / 148;
   display: block;
+  overflow: visible;
+}
+
+@container (max-width: 540px) {
+  .p1-chart-svg-wrap {
+    padding-top: 40px;
+  }
+
+  .p1-survival-label.is-orchestrator {
+    text-anchor: end;
+    transform: translateY(-19px);
+  }
+
+  .p1-survival-leader {
+    display: inline;
+  }
 }
 
 /* Scrubber Row */
@@ -1746,13 +1770,11 @@ html[data-theme="dark"] .p3-log-entry {
     margin: 0;
   }
 
-  .p1-svg-wrap,
-  .p1-chart-svg-wrap {
+  .p1-svg-wrap {
     overflow-x: auto;
   }
 
-  .p1-svg-wrap > svg,
-  .p1-chart-svg-wrap svg {
+  .p1-svg-wrap > svg {
     min-width: 660px;
   }
 

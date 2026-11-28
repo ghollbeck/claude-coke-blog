@@ -741,56 +741,61 @@
             </div>
           </div>
 
-          <div class="p1-chart-svg-wrap" role="region" aria-label="Supply chain performance chart" tabindex="0">
-            <svg viewBox="0 -6 920 201" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="p1-chart-title" aria-describedby="p1-survival-description">
+          <div class="p1-chart-svg-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="p1-chart-title" aria-describedby="p1-survival-description">
               <desc id="p1-survival-description">Dashed lines mark mean survival of 63.4 rounds for Standard and 80.8 rounds for Orchestrator.</desc>
               <!-- Horizontal Gridlines -->
               <g class="p1-chart-grid" stroke-width="1">
-                <line x1="56" y1="20" x2="896" y2="20"/>
-                <line x1="56" y1="57" x2="896" y2="57"/>
-                <line x1="56" y1="94" x2="896" y2="94"/>
-                <line x1="56" y1="131" x2="896" y2="131"/>
-                <line x1="56" y1="168" x2="896" y2="168" stroke="#FCA5A5" stroke-dasharray="4 3"/>
+                <line x2="100%" y1="0%" y2="0%"/>
+                <line x2="100%" y1="25%" y2="25%"/>
+                <line x2="100%" y1="50%" y2="50%"/>
+                <line x2="100%" y1="75%" y2="75%"/>
+                <line x2="100%" y1="100%" y2="100%" stroke="#FCA5A5" stroke-dasharray="4 3"/>
               </g>
 
               <!-- Y-Axis Labels -->
               <g class="p1-chart-axis" text-anchor="end" dominant-baseline="middle">
-                <text x="48" y="20" data-p1-ylab="4">$12k</text>
-                <text x="48" y="57" data-p1-ylab="3">$9k</text>
-                <text x="48" y="94" data-p1-ylab="2">$6k</text>
-                <text x="48" y="131" data-p1-ylab="1">$3k</text>
-                <text x="48" y="168" class="p1-chart-zero" data-p1-ylab="0">$0</text>
+                <text x="-6" y="0%" data-p1-ylab="4">$12k</text>
+                <text x="-6" y="25%" data-p1-ylab="3">$9k</text>
+                <text x="-6" y="50%" data-p1-ylab="2">$6k</text>
+                <text x="-6" y="75%" data-p1-ylab="1">$3k</text>
+                <text x="-6" y="100%" class="p1-chart-zero" data-p1-ylab="0">$0</text>
               </g>
 
               <!-- Reference Survival Vertical Lines (63.4 Standard vs 80.8 Orchestrator) -->
               <g>
-                <line x1="588.5" y1="16" x2="588.5" y2="168" stroke="#9CA3AF" stroke-width="1" stroke-dasharray="3 3"/>
-                <text class="p1-survival-label" x="584" y="13" text-anchor="end">Standard mean</text>
+                <line x1="63.4%" y1="-3" x2="63.4%" y2="100%" stroke="#9CA3AF" stroke-width="1" stroke-dasharray="3 3"/>
+                <text class="p1-survival-label" x="63.4%" y="-7" text-anchor="end">Standard mean</text>
 
-                <line x1="734.7" y1="16" x2="734.7" y2="168" stroke="#6366F1" stroke-width="1" stroke-dasharray="3 3"/>
-                <text class="p1-survival-label is-orchestrator" x="739" y="13" text-anchor="start">Orchestrator mean</text>
+                <g stroke="#6366F1" stroke-width="1" stroke-dasharray="3 3">
+                  <line class="p1-survival-leader" x1="80.8%" y1="-21" x2="80.8%" y2="-3"/>
+                  <line x1="80.8%" y1="-3" x2="80.8%" y2="100%"/>
+                </g>
+                <text class="p1-survival-label is-orchestrator" x="80.8%" y="-7" text-anchor="start">Orchestrator mean</text>
               </g>
 
               <!-- X-Axis Round Ticks -->
               <g class="p1-chart-axis">
-                <text x="56" y="189">R0</text>
-                <text x="266" y="189" text-anchor="middle">R25</text>
-                <text x="476" y="189" text-anchor="middle">R50</text>
-                <text x="686" y="189" text-anchor="middle">R75</text>
-                <text x="896" y="189" text-anchor="end">R100</text>
+                <text x="0%" y="100%" dy="18">R0</text>
+                <text x="25%" y="100%" dy="18" text-anchor="middle">R25</text>
+                <text x="50%" y="100%" dy="18" text-anchor="middle">R50</text>
+                <text x="75%" y="100%" dy="18" text-anchor="middle">R75</text>
+                <text x="100%" y="100%" dy="18" text-anchor="end">R100</text>
               </g>
 
               <!-- Growing Polylines for the 4 Roles -->
-              <polyline fill="none" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="" data-p1-line="retailer"/>
-              <polyline fill="none" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="" data-p1-line="wholesaler"/>
-              <polyline fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="" data-p1-line="factory"/>
-              <polyline fill="none" stroke="#EF4444" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="" data-p1-line="distributor"/>
+              <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" overflow="visible" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <polyline stroke="#8B5CF6" stroke-width="1.6" vector-effect="non-scaling-stroke" data-p1-line="retailer"/>
+                <polyline stroke="#3B82F6" stroke-width="1.6" vector-effect="non-scaling-stroke" data-p1-line="wholesaler"/>
+                <polyline stroke="#10B981" stroke-width="1.6" vector-effect="non-scaling-stroke" data-p1-line="factory"/>
+                <polyline stroke="#EF4444" stroke-width="2" vector-effect="non-scaling-stroke" data-p1-line="distributor"/>
+              </svg>
 
               <!-- Live Playhead Dots -->
-              <circle cx="56" cy="20" r="3.5" fill="#8B5CF6" data-p1-dot="retailer"/>
-              <circle cx="56" cy="20" r="3.5" fill="#3B82F6" data-p1-dot="wholesaler"/>
-              <circle cx="56" cy="20" r="3.5" fill="#10B981" data-p1-dot="factory"/>
-              <circle cx="56" cy="20" r="4.5" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.2" data-p1-dot="distributor"/>
+              <circle r="2.8" fill="#8B5CF6" data-p1-dot="retailer"/>
+              <circle r="2.8" fill="#3B82F6" data-p1-dot="wholesaler"/>
+              <circle r="2.8" fill="#10B981" data-p1-dot="factory"/>
+              <circle r="3.6" fill="#EF4444" stroke="#FFFFFF" stroke-width="1" data-p1-dot="distributor"/>
             </svg>
           </div>
 
@@ -870,15 +875,10 @@
     let chartSeries;
     let chartTrajectory;
     let chartMetric;
-    const chartLeft = 56;
-    const chartRoundWidth = 8.4;
-    const chartBottom = 168;
-    const chartHeight = 148;
 
     function renderChart(round) {
       const lower = Math.floor(round);
       const fraction = round - lower;
-      const x = chartLeft + round * chartRoundWidth;
 
       for (const role of roles) {
         const { ys, points, balanceWidths } = chartSeries[role];
@@ -887,11 +887,11 @@
           ? balanceWidths[lower] + (balanceWidths[lower + 1] - balanceWidths[lower]) * fraction
           : balanceWidths[lower];
         const history = points.slice(0, lower + 1);
-        if (fraction) history.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        if (fraction) history.push(`${round.toFixed(2)},${y.toFixed(2)}`);
         els.roles[role].bar.setAttribute("width", width.toFixed(fraction ? 1 : 0));
         els.roles[role].line.setAttribute("points", history.join(" "));
-        els.roles[role].dot.setAttribute("cx", x.toFixed(1));
-        els.roles[role].dot.setAttribute("cy", y.toFixed(1));
+        els.roles[role].dot.setAttribute("cx", `${round.toFixed(2)}%`);
+        els.roles[role].dot.setAttribute("cy", `${y.toFixed(2)}%`);
       }
     }
 
@@ -913,9 +913,9 @@
         chartSeries = Object.fromEntries(roles.map((role) => {
           const ys = state.trajectory.map((item) => {
             const ratio = isBalance ? item.balances[role] / 12000 : item.orders[role] / 500;
-            return chartBottom - Math.min(1, ratio) * chartHeight;
+            return (1 - Math.min(1, ratio)) * 100;
           });
-          const points = ys.map((y, round) => `${(chartLeft + round * chartRoundWidth).toFixed(1)},${y.toFixed(1)}`);
+          const points = ys.map((y, round) => `${round},${y.toFixed(2)}`);
           const balanceWidths = state.trajectory.map(({ balances }) => Math.min(102, Math.round(balances[role] * 102 / 10000)));
           return [role, { ys, points, balanceWidths }];
         }));
