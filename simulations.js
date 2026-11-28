@@ -743,7 +743,7 @@
 
           <div class="p1-chart-svg-wrap" role="region" aria-label="Supply chain performance chart" tabindex="0">
             <svg viewBox="0 -6 920 201" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="p1-chart-title" aria-describedby="p1-survival-description">
-              <desc id="p1-survival-description">Dashed lines mark the mean rounds survived in the Standard and Orchestrator setups.</desc>
+              <desc id="p1-survival-description">Dashed lines mark mean survival of 63.4 rounds for Standard and 80.8 rounds for Orchestrator.</desc>
               <!-- Horizontal Gridlines -->
               <g class="p1-chart-grid" stroke-width="1">
                 <line x1="56" y1="20" x2="896" y2="20"/>
@@ -765,10 +765,10 @@
               <!-- Reference Survival Vertical Lines (63.4 Standard vs 80.8 Orchestrator) -->
               <g>
                 <line x1="588.5" y1="16" x2="588.5" y2="168" stroke="#9CA3AF" stroke-width="1" stroke-dasharray="3 3"/>
-                <text class="p1-survival-label" x="584" y="13" text-anchor="end">Standard mean R63.4</text>
+                <text class="p1-survival-label" x="584" y="13" text-anchor="end">Standard mean</text>
 
                 <line x1="734.7" y1="16" x2="734.7" y2="168" stroke="#6366F1" stroke-width="1" stroke-dasharray="3 3"/>
-                <text class="p1-survival-label is-orchestrator" x="908" y="13" text-anchor="end">Orchestrator mean R80.8</text>
+                <text class="p1-survival-label is-orchestrator" x="739" y="13" text-anchor="start">Orchestrator mean</text>
               </g>
 
               <!-- X-Axis Round Ticks -->
