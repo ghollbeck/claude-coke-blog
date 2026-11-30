@@ -19,7 +19,9 @@ In a fresh clone, run `gh pr checkout 1`. On the original machine, `git worktree
 
 ## Preview and release
 
-To preview an edit, run `python3 -m http.server 8000 --bind 127.0.0.1` from the PR checkout. Open the local page at phone and desktop widths and try the chart filter or replay control you changed. The Cloudflare link is a temporary shared preview. [Local page](http://127.0.0.1:8000/) · [Cloudflare preview](https://newbie-ancient-enables-film.trycloudflare.com/) · [Chromium screenshot script](capture_screenshots.py)
+Cloudflare Pages hosts the shared review copy. It stays online when the editor’s computer is off. To update it at the same address, upload the reviewed site assets to the `claude-coke-blog-preview` Pages project on its `editorial/blog-v2` branch. Each update is a manual deployment. [Shared preview](https://claude-coke-blog-preview.pages.dev/)
+
+To preview an edit locally, run `python3 -m http.server 8000 --bind 127.0.0.1` from the PR checkout. Compare phone and desktop widths and try the chart filter or replay control you changed. [Local page](http://127.0.0.1:8000/) · [Chromium screenshot script](capture_screenshots.py)
 
 The author accepted the displayed author list and deferred revisions to the supporting copy. Before public release, confirm the permanent page URL and that readers can open the code and data. The PR description tracks these publication checks.
 
