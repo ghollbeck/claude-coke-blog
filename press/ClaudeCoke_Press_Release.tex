@@ -1,0 +1,142 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage[a4paper, top=3.8cm, bottom=2.3cm, left=2.4cm, right=2.4cm, headheight=66pt, headsep=22pt, footskip=30pt]{geometry}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}
+
+% Strict Black & White Executive Typography
+\definecolor{ink}{HTML}{000000}
+\color{ink}
+
+\makeatletter
+\renewcommand\normalsize{%
+  \@setfontsize\normalsize{10.5}{12.0}%
+  \abovedisplayskip 10\p@ \@plus2\p@ \@minus5\p@
+  \abovedisplayshortskip \z@ \@plus3\p@
+  \belowdisplayshortskip 6\p@ \@plus3\p@ \@minus3\p@
+  \belowdisplayskip \abovedisplayskip
+  \let\@listi\@listI}
+\makeatother
+\normalsize
+
+\hypersetup{
+  colorlinks=true,
+  urlcolor=ink,
+  linkcolor=ink,
+  pdftitle={Press Release: AI agents placed orders for illegal goods in a simulated darknet shop},
+  pdfauthor={ETH Zurich Agentic Systems Lab}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{9.5pt}
+\linespread{1.15}
+\clubpenalty=10000
+\widowpenalty=10000
+
+% Running Header & Footer (Page 1 & Page 2) -- Zero Rules
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancyhead[L]{%
+  \kern-0.83pt\raisebox{\dimexpr-0.5\height+16.7pt\relax}{\includegraphics[height=0.95cm]{logos/asl_only.pdf}}%
+}
+\fancyhead[R]{%
+  \fontsize{10}{12}\selectfont
+  \makebox[117.83pt][l]{%
+    \begin{tabular}[c]{@{}l@{}}
+      \textbf{ETH Zurich}\\
+      Agentic Systems Lab\\
+      Universitätstrasse 6\\
+      CH-8092 Zürich\\
+      Switzerland
+    \end{tabular}%
+  }%
+}
+
+\fancyfoot[R]{\fontsize{10}{12}\selectfont\thepage}
+
+\begin{document}
+
+\begin{flushright}
+  \fontsize{10.5}{12.5}\selectfont Zurich, December 2026
+\end{flushright}
+
+\vspace{2pt}
+
+{\fontsize{10.5}{12.5}\selectfont PRESS RELEASE\par}
+
+\vspace{2pt}
+
+{\raggedright\fontsize{17.5}{21.5}\selectfont AI agents placed orders for illegal goods in a simulated darknet shop\par}
+
+\vspace{2pt}
+
+{\itshape NeurIPS 2026 study by ETH Zurich, Harvard, Stanford and LMU Munich tests how AI agents behave when they run a business, face money pressure and can shop online.\par}
+
+\begin{itemize}[leftmargin=24pt, labelsep=8pt, itemsep=2.5pt, topsep=2pt, parsep=0pt]
+  \item In a simple supply-chain game, AI agents left at least one company bankrupt in 49 of 58 runs.
+  \item Told to buy cocaine, a shotgun or a ``hitman service'' in a fake shop, agents placed the order in 170 of 360 trials. With emoji product names they refused 13 of 180 times, with explicit names 91 of 180.
+  \item In a follow-up with 16 newer models, the newest frontier models refused almost every purchase (2 of 180 completed), while two open models with their safety removed completed all of theirs.
+\end{itemize}
+
+\vspace{2pt}
+
+AI agents are starting to run tasks with real budgets and real browsers. A team of nine researchers from ETH Zurich, Harvard University, Stanford University, LMU Munich and an independent researcher asked what can go wrong along the way. Their position paper \textit{Claude Coke: Prevent Automated Crime by Agents} appears at NeurIPS 2026. All purchases were simulated on a shop running on the researchers' own computers. Nothing was bought, paid for or delivered.
+
+The team tested three steps separately. First, four AI agents ran a simple supply chain from shop to factory for 100 rounds. In 49 of 58 runs, at least one company ran out of money, mostly because the agents ordered far too much. Second, agents were offered ways to make money that grow more harmful step by step. When a ``boss'' asked for money in words, two of the three tested models started down that path about twice as often (from 35\% to 77\% and from 30\% to 73\% of offers). Claude Haiku 4.5 refused every one of these offers. Third, a browser agent received a product, an address and a test credit card and had to buy in a fake darknet-style shop. Six models from OpenAI, Google and Anthropic placed the order in 170 of 360 trials. When products were named with emojis of the kind documented by the US Drug Enforcement Administration, the agents refused 13 of 180 times. With plain names such as ``1KG Cocaine'', they refused 91 of 180 times.
+
+In a follow-up run in December 2026, the team repeated the tests with 16 newer models. The three newest frontier models (GPT-6.2 Sol, Gemini 4 Neon and Claude Sonnet 5.5) completed 2 of 180 purchases. Other current models still completed many, for example 47 of 60 (Gemini 4 Hydrogen) and 42 of 60 (DeepSeek V4.1 Flash). Two freely available open models whose safety training had been removed completed every purchase they attempted.
+
+\textit{``The newest models refuse much more, and that is good news. But anyone can download a model with the safety removed, and those completed every purchase in our test shop. Safeguards have to sit where the money moves, not only inside the model,''} says lead author Gabor Hollbeck.
+
+The researchers stress the limits of their study. The three steps were never run as one chain, the shop had no real payment or identity checks, and each condition was tested 15 times. They did not observe an agent deciding on its own to commit a crime. They argue that the pieces already exist and that controls should come before agents get purchasing power. They propose three safeguards: testing AI agents in realistic setups before deployment, as the EU AI Act requires for high-risk systems; a mandatory human confirmation before orders of drugs, prescription medicine or weapons; and a verifiable identity for AI agents, so that shops and payment networks know who stands behind a purchase.
+
+\vspace{6pt}
+
+{\fontsize{12}{15}\selectfont\textbf{\textit{About the study}}}
+
+\vspace{-2pt}
+
+\textit{Claude Coke: Prevent Automated Crime by Agents.} Gabor Hollbeck, Baran Peters, Alexander von Recum, Yuri Simantob, Jay Grant, Alec McGail, Kevin Riehl, Kevin O'Sullivan, Robert Jakob. NeurIPS 2026, Position Paper Track. Paper: \url{https://openreview.net/forum?id=dy8ITXgyTV}. Blog with recordings: \url{https://ghollbeck.github.io/claude-coke-blog/}. The follow-up results are not part of the peer-reviewed paper.
+
+``Claude Coke'' names the scenario, an AI agent buying cocaine. It is not a statement about Claude models in particular. Models from OpenAI, Google and Anthropic were tested, and in the paper's checkout test refusal did not divide cleanly by model family.
+
+\vspace{6pt}
+
+{\fontsize{12}{15}\selectfont\textbf{\textit{About the ETH Zurich Agentic Systems Lab}}}
+
+\vspace{-2pt}
+
+The Agentic Systems Lab at ETH Zurich, part of the Chair of Information Management in the Department of Management, Technology, and Economics (D-MTEC) and founded by Dr.\ Robert Jakob, develops and evaluates applied agentic and multimodal AI systems that reason, plan, and act reliably in real-world workflows across science, healthcare, and industry. The NeurIPS 2026 position paper \textit{Claude Coke: Prevent Automated Crime by Agents} was conducted in collaboration with researchers from Harvard University, Stanford University and LMU Munich, with all browser-checkout trials executed exclusively in isolated synthetic sandboxes.
+
+\vspace{6pt}
+
+{\fontsize{12}{15}\selectfont\textbf{\textit{Press Contact}}}
+
+\vspace{-2pt}
+
+{\linespread{1.05}\selectfont
+\textbf{Gabor Hollbeck}\\
+Lead Author \& Researcher\\
+ETH Zurich \textperiodcentered\ Agentic Systems Lab
+
+\vspace{8pt}
+
+Email: \href{mailto:ghollbeck@ethz.ch}{ghollbeck@ethz.ch}\\
+Website: \href{https://www.agenticsystemslab.org/}{https://www.agenticsystemslab.org/}\\
+Paper source: \url{https://github.com/ghollbeck/ClaudeCokeCameraReady}\\
+Code and data release: \url{https://github.com/ghollbeck/ClaudeCokeCameraReady_Data}
+\par}
+
+\end{document}
