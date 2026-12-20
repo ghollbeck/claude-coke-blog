@@ -1,6 +1,6 @@
 # Claude Coke blog session handoff
 
-Prepared for coauthor review on 28 November 2026. The approved site is on `editorial/blog-v2`, the branch for PR #1 against `main`. [Pull request](https://github.com/ghollbeck/claude-coke-blog/pull/1)
+The November 2026 editorial review is recorded in [PR #1](https://github.com/ghollbeck/claude-coke-blog/pull/1).
 
 ## Start here
 
@@ -8,7 +8,7 @@ The editorial handoff explains who we wrote for, why the three experiments read 
 
 ## Where to edit
 
-In a fresh clone, run `gh pr checkout 1`. On the original machine, `git worktree list` identifies the checkout already on the PR branch. The main checkout also has a local working manuscript, `blog-content-v2.md`, for paragraph-by-paragraph edits. The published article text lives in the PR branch’s HTML.
+Base new edits on the latest `main`. The article text lives in [the HTML](index.html).
 
 | If the change concerns | Edit |
 | --- | --- |
@@ -19,11 +19,11 @@ In a fresh clone, run `gh pr checkout 1`. On the original machine, `git worktree
 
 ## Preview and release
 
-Cloudflare Pages hosts the shared review copy. It stays online when the editor’s computer is off. To update it at the same address, upload the reviewed site assets to the `claude-coke-blog-preview` Pages project on its `editorial/blog-v2` branch. Each update is a manual deployment. [Shared preview](https://claude-coke-blog-preview.pages.dev/)
+GitHub Pages publishes the root of the `gh-pages` branch. The Cloudflare address redirects there. Publish approved site files to that branch, including the sitemap. Use the article’s full URL with the trailing slash as the URL-prefix property in Google Search Console. [Published article](https://ghollbeck.github.io/claude-coke-blog/) · [Sitemap](https://ghollbeck.github.io/claude-coke-blog/sitemap.xml)
 
 To preview an edit locally, run `python3 -m http.server 8000 --bind 127.0.0.1` from the PR checkout. Compare phone and desktop widths and try the chart filter or replay control you changed. [Local page](http://127.0.0.1:8000/) · [Chromium screenshot script](capture_screenshots.py)
 
-The author accepted the displayed author list and deferred revisions to the supporting copy. Before public release, confirm the permanent page URL and that readers can open the code and data. The PR description tracks these publication checks.
+The author accepted the displayed author list and deferred revisions to the supporting copy.
 
 ## Suggested skills
 

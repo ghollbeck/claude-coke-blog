@@ -1,5 +1,7 @@
 # Closing the Loop: Claude Coke Research Publication & Interactive Blog
 
+Read the interactive article on AI agent safety, financial pressure, and browser checkout. [Claude Coke: Prevent Automated Crime by Agents](https://ghollbeck.github.io/claude-coke-blog/)
+
 An Anthropic-inspired interactive research publication for **"Claude Coke: Prevent Automated Crime by Agents"** (NeurIPS 2026 Position Paper Track), written in Gabor B. Hollbeck's authentic scientific writing style (`gabor-scientific-style`) and verified against his 2022 Physics Bachelor Thesis reference corpus (`STYLE DISTANCE = 0.103`).
 
 ## Repository Structure
